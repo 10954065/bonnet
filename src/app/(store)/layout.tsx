@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 
 import { CartButton } from "@/components/cart/CartButton";
+import { CartDrawer } from "@/components/cart/CartDrawer";
+import { StorefrontProvider } from "@/components/cart/StorefrontProvider";
+import { Toaster } from "@/components/cart/Toaster";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
@@ -19,6 +22,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
 
   return (
     <MotionProvider>
+      <StorefrontProvider>
       <noscript>
         <style>{noScriptStyles}</style>
       </noscript>
@@ -45,6 +49,9 @@ export default async function StoreLayout({ children }: { children: ReactNode })
       </main>
       <SiteFooter />
       <WhatsAppButton />
+      <CartDrawer />
+      <Toaster />
+      </StorefrontProvider>
     </MotionProvider>
   );
 }

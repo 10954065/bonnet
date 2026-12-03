@@ -1,18 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
 
 import type { ProductCardData } from "@/lib/catalog/types";
 import { enumLabel } from "@/lib/utils";
 
 import { Price } from "./Price";
+import { QuickAdd } from "./QuickAdd";
+import { WishlistButton } from "./WishlistButton";
 
 interface ProductCardProps {
   product: ProductCardData;
   /** Above-the-fold cards load eagerly. */
   eager?: boolean;
-  /** Interactive overlay (quick add), rendered over the image. */
-  action?: ReactNode;
   sizes?: string;
 }
 
@@ -22,7 +21,6 @@ const MAX_SWATCHES = 5;
 export function ProductCard({
   product,
   eager = false,
-  action,
   sizes = "(min-width: 1024px) 24vw, (min-width: 768px) 32vw, 48vw",
 }: ProductCardProps) {
   const [primary, secondary] = product.images;
@@ -53,20 +51,19 @@ export function ProductCard({
           ) : null}
         </Link>
 
-        <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+        <div className="pointer-events-none absolute left-3 top-3 flex flex-col items-start gap-1.5">
           {product.badge ? (
             <span className="eyebrow bg-ivory/95 px-2.5 py-1.5 text-[0.575rem] tracking-[0.2em] text-espresso">
               {enumLabel(product.badge)}
             </span>
-          ) : (
-            <span />
-          )}
+          ) : null}
           {!product.inStock ? (
             <span className="eyebrow bg-espresso/90 px-2.5 py-1.5 text-[0.575rem] tracking-[0.2em] text-cream">Sold out</span>
           ) : null}
         </div>
 
-        {action}
+        <WishlistButton productId={product.id} productName={product.name} className="absolute right-3 top-3" />
+        <QuickAdd product={product} />
       </div>
 
       <div className="mt-4 flex flex-1 flex-col gap-1.5 lg:mt-5">

@@ -373,6 +373,10 @@ model Order {
   discountCode         String?
   /// SHA-256 hash of the secret used to view a guest order confirmation.
   accessTokenHash      String?
+  /// Client-generated key per checkout attempt; prevents duplicate orders on double submit.
+  idempotencyKey       String?        @unique
+  /// Cart that produced this order; emptied once payment is verified.
+  cartId               String?
   /// True while stock is held for this order (released on cancel/expiry).
   stockReserved        Boolean        @default(true)
   reservationExpiresAt DateTime?
