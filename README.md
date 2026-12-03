@@ -1,0 +1,58 @@
+# AURA — Luxury Hair & Beauty Rituals
+
+A cinematic, editorial e-commerce storefront for satin bonnets, silk essentials and
+hair accessories, built for a client of **Sunleon Router Enterprise**.
+
+> *Your beauty. Your ritual. Your softness.*
+
+AURA is a temporary brand name. The whole identity (name, tagline, palette, contact
+details, social links, imagery) is centralised in [`src/config/brand.ts`](src/config/brand.ts)
+and [`src/config/media.ts`](src/config/media.ts), and runtime-editable from `/admin`.
+
+## Stack
+
+| Layer | Choice |
+| --- | --- |
+| Framework | Next.js 16 (App Router, Cache Components, Server Actions), React 19, TypeScript strict |
+| Styling & motion | Tailwind CSS 4, Motion (Framer Motion), Lucide icons |
+| Data | PostgreSQL, Prisma 7 (driver adapter `@prisma/adapter-pg`), Zod |
+| Payments | Paystack (server-side initialise + verify, signed webhooks) |
+| Email | Resend (HTTP API) |
+| Images | Cloudinary (falls back to local storage in development) |
+| Tests | Vitest (unit), Playwright (end-to-end) |
+
+## Quick start
+
+```bash
+cp .env.example .env          # then edit values
+npm install
+npm run db:up                 # local Postgres in Docker (port 5442)
+npm run db:migrate            # apply migrations
+npm run db:seed               # settings, content, catalogue structure, sample products, admin
+npm run dev                   # http://localhost:3000
+```
+
+The first administrator is created from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`.
+
+## Scripts
+
+| Script | Purpose |
+| --- | --- |
+| `npm run dev` / `build` / `start` | Next.js development, production build, production server |
+| `npm run typecheck` / `lint` | TypeScript and ESLint |
+| `npm test` | Unit tests (Vitest) |
+| `npm run test:e2e` | End-to-end tests (Playwright) |
+| `npm run db:migrate` / `db:deploy` | Create/apply migrations locally / apply in production |
+| `npm run db:seed` | Idempotent seed |
+| `npm run db:purge-samples` | Remove development sample products before launch |
+
+## Sample data
+
+Development sample products are flagged `isSample = true`. They are visible in
+development, hidden in production unless `SHOW_SAMPLE_DATA=true`, and removed with
+`npm run db:purge-samples`. Product photography in the seed is temporary Unsplash
+imagery and does not depict the client's products.
+
+## Documentation
+
+Further guides (deployment, admin setup, payments, image replacement) live in [`docs/`](docs/).

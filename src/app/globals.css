@@ -1,0 +1,204 @@
+@import "tailwindcss";
+
+/*
+ * AURA design tokens.
+ * Mirrors src/config/brand.ts → colors. Update both when rebranding.
+ */
+@theme {
+  --color-ivory: #f8f5f0;
+  --color-champagne: #ede3d5;
+  --color-espresso: #261c18;
+  --color-taupe: #8a786a;
+  /* AA-compliant taupe for small text on ivory/champagne (contrast ≥ 4.5:1). */
+  --color-muted: #6b5b4f;
+  --color-gold: #b89b72;
+  --color-gold-deep: #8c6f48;
+  --color-night: #211916;
+  --color-cream: #f8f4ed;
+  --color-line: #e7ded3;
+  --color-sand: #f2ebe1;
+  --color-danger: #9b2c2c;
+  --color-success: #3f6b4e;
+
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-manrope), "Manrope", ui-sans-serif, system-ui, sans-serif;
+
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-silk: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --tracking-luxe: 0.22em;
+  --tracking-wide-1: 0.12em;
+
+  --text-display: clamp(3.25rem, 1.6rem + 6.4vw, 8.5rem);
+  --text-display--line-height: 0.92;
+  --text-headline: clamp(2.4rem, 1.5rem + 3.4vw, 5rem);
+  --text-headline--line-height: 1;
+  --text-title: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
+  --text-title--line-height: 1.08;
+
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-fade-in: fade-in 0.6s var(--ease-luxe) both;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes shimmer {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-ivory);
+    color: var(--color-espresso);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-espresso);
+    color: var(--color-cream);
+  }
+
+  :focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  /* Remove number spinners for quantity inputs. */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Small uppercase label used above headings. */
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: var(--tracking-luxe);
+    text-transform: uppercase;
+  }
+
+  .container-luxe {
+    width: 100%;
+    margin-inline: auto;
+    max-width: 1520px;
+    padding-inline: clamp(1rem, 0.5rem + 2.6vw, 3.5rem);
+  }
+
+  .section-pad {
+    padding-block: clamp(4.5rem, 3rem + 6vw, 10rem);
+  }
+
+  /* Underline that grows from the left on hover — editorial link treatment. */
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.5s var(--ease-luxe);
+    padding-bottom: 2px;
+  }
+  .link-underline:hover,
+  .link-underline:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  .link-underline-static {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 100% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.5s var(--ease-luxe);
+    padding-bottom: 2px;
+  }
+  .link-underline-static:hover {
+    background-size: 30% 1px;
+  }
+
+  /* Subtle film grain for dark editorial sections. */
+  .grain {
+    position: relative;
+    isolation: isolate;
+  }
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .skeleton {
+    background-color: var(--color-champagne);
+    animation: var(--animate-shimmer);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
