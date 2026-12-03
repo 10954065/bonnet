@@ -439,8 +439,8 @@ export async function getRelatedProducts(
 }
 
 /** Product cards for a list of slugs, preserving order (used by recently viewed). */
-export async function getProductCardsBySlugs(slugs: string[]): Promise<ProductCardData[]> {
-  const unique = [...new Set(slugs)].slice(0, storeConfig.catalog.recentlyViewedLimit);
+export async function getProductCardsBySlugs(slugs: string[], limit: number = storeConfig.catalog.recentlyViewedLimit): Promise<ProductCardData[]> {
+  const unique = [...new Set(slugs)].slice(0, limit);
   if (unique.length === 0) return [];
   const rows = await db.product.findMany({
     where: { ...visibleWhere(), slug: { in: unique } },
