@@ -8,6 +8,7 @@ import { SocialGallery } from "@/components/editorial/SocialGallery";
 import { Statement } from "@/components/editorial/Statement";
 import { Hero } from "@/components/hero/Hero";
 import { NewsletterSection } from "@/components/newsletter/NewsletterSection";
+import { PersonaliseFeature } from "@/components/personalize/PersonaliseFeature";
 import { ProductShowcase } from "@/components/products/ProductShowcase";
 import { getSections, type SectionMap } from "@/lib/content/queries";
 import { HOMEPAGE_SECTION_KEYS, type SectionKey } from "@/lib/content/schemas";
@@ -24,6 +25,8 @@ function renderSection(key: SectionKey, sections: SectionMap): ReactNode {
       return <ProductShowcase key={key} content={sections.bestsellers.content} />;
     case "editorial_banner":
       return <EditorialBanner key={key} content={sections.editorial_banner.content} />;
+    case "personalise_feature":
+      return <PersonaliseFeature key={key} content={sections.personalise_feature.content} />;
     case "brand_story":
       return <BrandStory key={key} content={sections.brand_story.content} />;
     case "benefits":

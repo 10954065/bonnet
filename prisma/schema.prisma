@@ -209,6 +209,10 @@ model Product {
   badge            ProductBadge?
   isFeatured       Boolean       @default(false)
   isBestseller     Boolean       @default(false)
+  /// Shown in the personalisation studio; customers can add a name to it.
+  isPersonalizable   Boolean     @default(false)
+  /// Added to the unit price of a personalised piece. Falls back to the studio default when null.
+  personalizationFee Decimal?    @db.Decimal(12, 2)
   tags             String[]
   seoTitle         String?
   seoDescription   String?
@@ -292,10 +296,14 @@ model CartItem {
   variantId String
   variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
   quantity  Int
+  /// Validated studio choices (name, lettering, colours, motif). Null for standard items.
+  personalization    Json?
+  /// Stable key of the choices; "" for standard items. Different names are different lines.
+  personalizationKey String         @default("")
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
 
-  @@unique([cartId, variantId])
+  @@unique([cartId, variantId, personalizationKey])
 }
 
 model Wishlist {
@@ -419,6 +427,10 @@ model OrderItem {
   size        String?
   imageUrl    String?
   unitPrice   Decimal         @db.Decimal(12, 2)
+  /// Snapshot of the personalisation the customer ordered (null for standard items).
+  personalization    Json?
+  /// Portion of unitPrice that is the personalisation fee.
+  personalizationFee Decimal @default(0) @db.Decimal(12, 2)
   quantity    Int
   lineTotal   Decimal         @db.Decimal(12, 2)
 

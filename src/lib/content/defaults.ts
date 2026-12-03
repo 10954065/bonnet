@@ -44,6 +44,13 @@ export const defaultContent: { [K in SectionKey]: SectionContent<K> } = {
     image: { src: media.editorialBanner.src, alt: media.editorialBanner.alt },
     focalPoint: "50% 40%",
   },
+  personalise_feature: {
+    eyebrow: "The personalisation studio",
+    heading: "Your name, made by hand.",
+    body: "Choose your satin, your lettering and a little motif, and watch your bonnet come to life before we make it — just for you.",
+    cta: { label: "Personalise yours", href: "/personalise" },
+    exampleNames: ["Ama", "Abena", "Esi", "Adjoa", "Nana"],
+  },
   brand_story: {
     eyebrow: "Our story",
     heading: "The little things we do for ourselves matter.",
@@ -79,7 +86,7 @@ export const defaultContent: { [K in SectionKey]: SectionContent<K> } = {
   social: {
     heading: `The ${brand.name} world`,
     subheading: "Follow our everyday rituals.",
-    handle: "@aura.rituals",
+    handle: "@mandyhandmade",
     url: brand.social.instagram,
     images: media.social.map((image) => ({ src: image.src, alt: image.alt, href: null })),
   },

@@ -30,6 +30,16 @@ export default async function ReturnsPage() {
           ),
         },
         {
+          heading: "Personalised pieces",
+          body: (
+            <p>
+              Bonnets made with a name are handmade to order just for you, so they can't be returned or exchanged unless they
+              arrive faulty or the personalisation doesn't match your order. Please check the spelling in the studio before you
+              add your design to the bag.
+            </p>
+          ),
+        },
+        {
           heading: "Damaged or incorrect items",
           body: (
             <p>

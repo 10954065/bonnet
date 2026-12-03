@@ -73,7 +73,7 @@ export function cloudinaryConfig(): CloudinaryConfig | null {
   const apiKey = read("CLOUDINARY_API_KEY");
   const apiSecret = read("CLOUDINARY_API_SECRET");
   if (!cloudName || !apiKey || !apiSecret) return null;
-  return { cloudName, apiKey, apiSecret, folder: read("CLOUDINARY_FOLDER") ?? "aura" };
+  return { cloudName, apiKey, apiSecret, folder: read("CLOUDINARY_FOLDER") ?? "mandy-hand-made" };
 }
 
 /** Secret used by scheduled jobs (e.g. Vercel Cron) to call maintenance endpoints. */

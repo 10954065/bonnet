@@ -4,6 +4,7 @@ import { getStoreSettings } from "@/lib/content/queries";
 import { db } from "@/lib/db";
 import { siteUrl } from "@/lib/env";
 import { formatMoney, toPesewas } from "@/lib/money";
+import { describePersonalization, parseStoredPersonalization } from "@/lib/personalization/options";
 import { enumLabel } from "@/lib/utils";
 
 import { adminNotificationAddress, sendEmail } from "./send";
@@ -15,11 +16,21 @@ async function loadOrder(orderId: string) {
 
 type LoadedOrder = NonNullable<Awaited<ReturnType<typeof loadOrder>>>;
 
+/** "Name: Ama · Lettering: Signature …" for personalised pieces, escaped for HTML. */
+function personalizationLine(value: unknown): string {
+  const personalization = parseStoredPersonalization(value);
+  if (!personalization) return "";
+  const text = describePersonalization(personalization)
+    .map((row) => `${row.label}: ${row.value}`)
+    .join(" · ");
+  return `<br><span style="font-size:12px;color:#261C18;">${escapeHtml(text)}</span>`;
+}
+
 function itemsTable(order: LoadedOrder): string {
   const rows = order.items
     .map(
       (item) => `<tr>
-<td style="padding:10px 0;border-bottom:1px solid #E7DED3;">${escapeHtml(item.productName)}<br><span style="font-size:12px;color:#8A786A;">${escapeHtml(item.variantName)} × ${item.quantity}</span></td>
+<td style="padding:10px 0;border-bottom:1px solid #E7DED3;">${escapeHtml(item.productName)}<br><span style="font-size:12px;color:#8A786A;">${escapeHtml(item.variantName)} × ${item.quantity}</span>${personalizationLine(item.personalization)}</td>
 <td style="padding:10px 0;border-bottom:1px solid #E7DED3;text-align:right;white-space:nowrap;">${formatMoney(toPesewas(item.lineTotal))}</td>
 </tr>`,
     )

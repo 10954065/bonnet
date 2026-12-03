@@ -3,6 +3,7 @@
 import { createContext, use, useCallback, useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
 
 import {
+  addPersonalizedToCart,
   addToCart,
   applyDiscountCode,
   fetchStorefrontState,
@@ -11,7 +12,31 @@ import {
   updateCartItem,
 } from "@/lib/cart/actions";
 import { EMPTY_CART, type CartActionResult, type CartView, type StorefrontState } from "@/lib/cart/types";
-import { toggleWishlist, type WishlistResult } from "@/lib/wishlist/actions";
+import type { Personalization } from "@/lib/personalization/options";
+import { mergeGuestWishlist, toggleWishlist, type WishlistResult } from "@/lib/wishlist/actions";
+
+const GUEST_WISHLIST_KEY = "mhm:wishlist";
+const GUEST_WISHLIST_LIMIT = 60;
+
+/** Guests keep their wishlist in their own browser — no account needed. Storage can be unavailable (private mode), so every access is guarded. */
+function readGuestWishlist(): string[] {
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(GUEST_WISHLIST_KEY) ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string" && id.length <= 40).slice(0, GUEST_WISHLIST_LIMIT) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeGuestWishlist(ids: Iterable<string>): void {
+  try {
+    const list = [...ids].slice(0, GUEST_WISHLIST_LIMIT);
+    if (list.length === 0) window.localStorage.removeItem(GUEST_WISHLIST_KEY);
+    else window.localStorage.setItem(GUEST_WISHLIST_KEY, JSON.stringify(list));
+  } catch {
+    // Storage unavailable: the wishlist still works for this visit.
+  }
+}
 
 export interface Notice {
   id: number;
@@ -30,6 +55,7 @@ interface StorefrontContextValue {
   openDrawer: () => void;
   closeDrawer: () => void;
   addItem: (variantId: string, quantity: number, options?: { openDrawer?: boolean }) => Promise<CartActionResult>;
+  addPersonalizedItem: (variantId: string, quantity: number, personalization: Personalization) => Promise<CartActionResult>;
   updateItem: (itemId: string, quantity: number) => Promise<CartActionResult>;
   removeItem: (itemId: string) => Promise<CartActionResult>;
   applyCode: (code: string) => Promise<CartActionResult>;
@@ -63,8 +89,22 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
   const applyState = useCallback((state: StorefrontState) => {
     setCart(state.cart);
     setUser(state.user);
-    setWishlist(new Set(state.wishlistProductIds));
     setReady(true);
+    const guestIds = readGuestWishlist();
+    if (!state.user) {
+      setWishlist(new Set(guestIds));
+      return;
+    }
+    setWishlist(new Set(state.wishlistProductIds));
+    if (guestIds.length > 0) {
+      // Signed in after saving pieces as a guest: keep them.
+      mergeGuestWishlist(guestIds)
+        .then((ids) => {
+          writeGuestWishlist([]);
+          setWishlist(new Set(ids));
+        })
+        .catch(() => undefined);
+    }
   }, []);
 
   const refresh = useCallback(async () => {
@@ -129,6 +169,14 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
         if (result.ok && options?.openDrawer !== false) setDrawerOpen(true);
         return result;
       },
+      addPersonalizedItem: async (variantId, quantity, personalization) => {
+        const result = await run(() => addPersonalizedToCart(variantId, quantity, personalization));
+        if (result.ok) {
+          setDrawerOpen(true);
+          if (result.message) notify({ tone: "info", message: result.message });
+        }
+        return result;
+      },
       updateItem: (itemId, quantity) => run(() => updateCartItem(itemId, quantity)),
       removeItem: (itemId) => run(() => removeCartItem(itemId)),
       applyCode: async (code) => {
@@ -138,7 +186,17 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
       },
       removeCode: () => run(() => removeDiscountCode()),
       toggleWish: async (productId) => {
-        const result = await toggleWishlist(productId);
+        let result: WishlistResult;
+        if (user) {
+          result = await toggleWishlist(productId).catch(() => ({ ok: false as const, error: "Something went wrong. Please try again." }));
+        } else {
+          const next = new Set(readGuestWishlist());
+          const wishlisted = !next.has(productId);
+          if (wishlisted) next.add(productId);
+          else next.delete(productId);
+          writeGuestWishlist(next);
+          result = { ok: true, wishlisted };
+        }
         if (result.ok) {
           setWishlist((current) => {
             const next = new Set(current);
@@ -146,13 +204,13 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
             else next.delete(productId);
             return next;
           });
-          notify({ tone: "info", message: result.wishlisted ? "Saved to your wishlist." : "Removed from your wishlist." });
-        } else {
           notify({
-            tone: "error",
-            message: result.error,
-            action: result.requiresLogin ? { label: "Sign in", href: "/account/login" } : undefined,
+            tone: "info",
+            message: result.wishlisted ? "Saved to your wishlist." : "Removed from your wishlist.",
+            action: result.wishlisted ? { label: "View", href: "/wishlist" } : undefined,
           });
+        } else {
+          notify({ tone: "error", message: result.error });
         }
         return result;
       },

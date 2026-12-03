@@ -9,8 +9,9 @@ import { useStorefront } from "@/components/cart/StorefrontProvider";
 import { EASE_LUXE } from "@/components/motion/Reveal";
 import { Price } from "@/components/products/Price";
 import { WishlistButton } from "@/components/products/WishlistButton";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import type { ProductDetailData, VariantData } from "@/lib/catalog/types";
+import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 interface ProductPurchaseProps {
@@ -205,6 +206,16 @@ export function ProductPurchase({ product }: ProductPurchaseProps) {
           <Button variant="outline" className="w-full" disabled={pending} onClick={() => void add(true)}>
             Buy now
           </Button>
+        ) : null}
+        {product.personalization ? (
+          <ButtonLink
+            href={`/personalise?product=${encodeURIComponent(product.slug)}${selected ? `&colour=${encodeURIComponent(selected.id)}` : ""}`}
+            variant="link"
+            className="w-full justify-center pt-2"
+            data-testid="personalise-cta"
+          >
+            Personalise with a name{product.personalization.feePesewas > 0 ? ` — +${formatMoney(product.personalization.feePesewas)}` : ""}
+          </ButtonLink>
         ) : null}
       </div>
 

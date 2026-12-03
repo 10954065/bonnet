@@ -10,13 +10,13 @@
  * (the `--color-*` tokens). Update both when changing the palette.
  */
 export const brand = {
-  name: "AURA",
-  shortName: "AURA",
-  descriptor: "Luxury Hair & Beauty Rituals",
+  name: "Mandy Hand Made",
+  shortName: "Mandy",
+  descriptor: "Handmade Satin Bonnets & Hair Rituals",
   tagline: "Your beauty. Your ritual. Your softness.",
   description:
-    "Thoughtfully curated satin bonnets, silk essentials and hair accessories for your hair, your beauty and your everyday rituals.",
-  legalName: "AURA Beauty",
+    "Handmade satin bonnets — personalised with your name — plus silk essentials and hair accessories, made with care in Ghana.",
+  legalName: "Mandy Hand Made",
   /** Optional logo image. When null, the typographic wordmark is used. */
   logoUrl: null as string | null,
   locale: "en-GH",
@@ -34,7 +34,8 @@ export const brand = {
   },
 
   contact: {
-    email: "hello@aura-rituals.com",
+    /** PLACEHOLDER — replace with the client's real address (also editable in /admin/settings). */
+    email: "hello@mandyhandmade.com",
     phone: "+233 20 000 0000",
     /** International format without "+" or spaces, used for wa.me links. */
     whatsapp: "233200000000",
@@ -48,7 +49,8 @@ export const brand = {
   },
 
   announcements: [
-    "Your everyday hair ritual, reimagined",
+    "Personalise your bonnet with your name",
+    "Handmade to order in Ghana",
     "Complimentary delivery on qualifying orders",
   ],
 

@@ -82,6 +82,15 @@ export const editorialBannerSchema = z.object({
   focalPoint: z.string().trim().regex(/^\d{1,3}% \d{1,3}%$/).default("50% 50%"),
 });
 
+export const personaliseFeatureSchema = z.object({
+  eyebrow: text(60),
+  heading: requiredText(80),
+  body: text(400),
+  cta: ctaSchema,
+  /** Names the preview cycles through. */
+  exampleNames: z.array(z.string().trim().min(1).max(12)).min(1).max(6),
+});
+
 export const brandStorySchema = z.object({
   eyebrow: text(60),
   heading: requiredText(120),
@@ -135,6 +144,7 @@ export const sectionSchemas = {
   featured_collections: featuredCollectionsSchema,
   bestsellers: bestsellersSchema,
   editorial_banner: editorialBannerSchema,
+  personalise_feature: personaliseFeatureSchema,
   brand_story: brandStorySchema,
   benefits: benefitsSchema,
   social: socialSchema,
@@ -151,6 +161,7 @@ export const SECTION_KEYS = Object.keys(sectionSchemas) as SectionKey[];
 export const HOMEPAGE_SECTION_KEYS: SectionKey[] = [
   "hero",
   "statement",
+  "personalise_feature",
   "featured_collections",
   "bestsellers",
   "editorial_banner",
@@ -166,6 +177,7 @@ export const SECTION_LABELS: Record<SectionKey, string> = {
   featured_collections: "Featured collections",
   bestsellers: "Product showcase",
   editorial_banner: "Editorial banner",
+  personalise_feature: "Personalisation studio",
   brand_story: "Brand story",
   benefits: "Benefits",
   social: "Social gallery",

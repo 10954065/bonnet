@@ -73,6 +73,10 @@ interface SampleProduct {
   badge?: ProductBadge;
   isFeatured?: boolean;
   isBestseller?: boolean;
+  /** Offered in the personalisation studio. */
+  isPersonalizable?: boolean;
+  /** GH₵ added for a name; omit to use the studio default. */
+  personalizationFee?: number;
   shortDescription: string;
   description: string;
   details: string;
@@ -101,19 +105,55 @@ const COLORS = {
   mocha: "#7A5B49",
   blush: "#E6C3BC",
   gold: "#C6A15B",
+  royal: "#2B3F9E",
+  emerald: "#1E5B4B",
+  lilac: "#B6A2CC",
 };
 
 const sampleProducts: SampleProduct[] = [
   {
+    slug: "personalised-name-bonnet",
+    name: "Personalised Name Bonnet",
+    sku: "MHM-BON-NAME",
+    category: "satin-bonnets",
+    collections: ["satin-bonnets"],
+    price: 190,
+    badge: "NEW_ARRIVAL",
+    isFeatured: true,
+    isPersonalizable: true,
+    personalizationFee: 35,
+    shortDescription: "Our ruffled satin bonnet, handmade with your name on the band.",
+    description:
+      "A gathered satin crown with a soft ruffle and a wide, textured comfort band — finished by hand with the name of your choice. Design yours in the personalisation studio and see it before we make it.",
+    details: "Satin crown with a ruffled edge\nWide, stretch comfort band\nYour name in your choice of lettering and colour\nHandmade to order in Ghana",
+    careInstructions: care.satin + " Turn inside out to protect the lettering.",
+    tags: ["satin", "bonnet", "personalised", "gift"],
+    images: [
+      { url: img.bonnetTeal, alt: "Model wearing a lustrous satin head covering" },
+      { url: img.satinChampagne, alt: "Folds of champagne satin" },
+    ],
+    variants: [
+      { name: "Royal Blue", color: "Royal Blue", colorHex: COLORS.royal, stock: 20 },
+      { name: "Champagne", color: "Champagne", colorHex: COLORS.champagne, stock: 18 },
+      { name: "Black", color: "Black", colorHex: COLORS.black, stock: 25 },
+      { name: "Burgundy", color: "Burgundy", colorHex: COLORS.burgundy, stock: 12 },
+      { name: "Emerald", color: "Emerald", colorHex: COLORS.emerald, stock: 10 },
+      { name: "Blush", color: "Blush", colorHex: COLORS.blush, stock: 14 },
+      { name: "Lilac", color: "Lilac", colorHex: COLORS.lilac, stock: 4 },
+    ],
+    daysAgo: 3,
+  },
+  {
     slug: "luxury-satin-bonnet",
     name: "Luxury Satin Bonnet",
-    sku: "AUR-BON-001",
+    sku: "MHM-BON-001",
     category: "satin-bonnets",
     collections: ["satin-bonnets"],
     price: 180,
     badge: "BESTSELLER",
     isFeatured: true,
     isBestseller: true,
+    isPersonalizable: true,
     shortDescription: "A double-layered satin bonnet with a soft, comfortable band.",
     description:
       "Our signature bonnet, finished in a lustrous satin with a soft, wide band that sits comfortably through the night. Roomy enough for most styles, with a clean silhouette you will want to wear.",
@@ -135,7 +175,7 @@ const sampleProducts: SampleProduct[] = [
   {
     slug: "oversized-reversible-bonnet",
     name: "Oversized Reversible Bonnet",
-    sku: "AUR-BON-002",
+    sku: "MHM-BON-002",
     category: "oversized-bonnets",
     collections: ["satin-bonnets"],
     price: 220,
@@ -162,7 +202,7 @@ const sampleProducts: SampleProduct[] = [
   {
     slug: "silk-edge-sleep-bonnet",
     name: "Silk Edge Sleep Bonnet",
-    sku: "AUR-BON-003",
+    sku: "MHM-BON-003",
     category: "satin-bonnets",
     collections: ["satin-bonnets", "silk-essentials"],
     price: 260,
@@ -187,7 +227,7 @@ const sampleProducts: SampleProduct[] = [
   {
     slug: "satin-scrunchie-trio",
     name: "Satin Scrunchie Trio",
-    sku: "AUR-SCR-001",
+    sku: "MHM-SCR-001",
     category: "scrunchies",
     collections: ["hair-accessories"],
     price: 95,
@@ -213,7 +253,7 @@ const sampleProducts: SampleProduct[] = [
   {
     slug: "oversized-satin-scrunchie",
     name: "Oversized Satin Scrunchie",
-    sku: "AUR-SCR-002",
+    sku: "MHM-SCR-002",
     category: "scrunchies",
     collections: ["hair-accessories"],
     price: 55,
@@ -237,7 +277,7 @@ const sampleProducts: SampleProduct[] = [
   {
     slug: "mulberry-silk-pillowcase",
     name: "Mulberry Silk Pillowcase",
-    sku: "AUR-PIL-001",
+    sku: "MHM-PIL-001",
     category: "silk-pillowcases",
     collections: ["silk-essentials"],
     price: 450,
@@ -265,7 +305,7 @@ const sampleProducts: SampleProduct[] = [
   {
     slug: "satin-pillowcase-duo",
     name: "Satin Pillowcase Duo",
-    sku: "AUR-PIL-002",
+    sku: "MHM-PIL-002",
     category: "silk-pillowcases",
     collections: ["silk-essentials"],
     price: 280,
@@ -287,7 +327,7 @@ const sampleProducts: SampleProduct[] = [
   {
     slug: "gilded-hair-claw",
     name: "Gilded Hair Claw",
-    sku: "AUR-ACC-001",
+    sku: "MHM-ACC-001",
     category: "hair-accessories",
     collections: ["hair-accessories"],
     price: 120,
@@ -308,7 +348,7 @@ const sampleProducts: SampleProduct[] = [
   {
     slug: "ritual-comb-and-clip-set",
     name: "Ritual Comb & Clip Set",
-    sku: "AUR-ACC-002",
+    sku: "MHM-ACC-002",
     category: "hair-accessories",
     collections: ["hair-accessories", "beauty-rituals"],
     price: 140,
@@ -327,7 +367,7 @@ const sampleProducts: SampleProduct[] = [
   {
     slug: "silk-sleep-mask",
     name: "Silk Sleep Mask",
-    sku: "AUR-ESS-001",
+    sku: "MHM-ESS-001",
     category: "beauty-essentials",
     collections: ["beauty-rituals", "silk-essentials"],
     price: 150,
@@ -351,7 +391,7 @@ const sampleProducts: SampleProduct[] = [
   {
     slug: "the-night-ritual-gift-set",
     name: "The Night Ritual Gift Set",
-    sku: "AUR-GFT-001",
+    sku: "MHM-GFT-001",
     category: "gift-sets",
     collections: ["beauty-rituals"],
     price: 520,
@@ -374,7 +414,7 @@ const sampleProducts: SampleProduct[] = [
   {
     slug: "satin-travel-pouch",
     name: "Satin Travel Pouch",
-    sku: "AUR-ESS-002",
+    sku: "MHM-ESS-002",
     category: "beauty-essentials",
     collections: ["beauty-rituals"],
     price: 85,
@@ -499,6 +539,8 @@ async function seedSampleProducts() {
       badge: product.badge ?? null,
       isFeatured: product.isFeatured ?? false,
       isBestseller: product.isBestseller ?? false,
+      isPersonalizable: product.isPersonalizable ?? false,
+      personalizationFee: product.personalizationFee ?? null,
       tags: product.tags,
       isSample: true,
       publishedAt: createdAt,

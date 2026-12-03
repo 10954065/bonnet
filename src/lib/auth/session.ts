@@ -20,7 +20,7 @@ const SESSION_DAYS = 30;
 
 export function sessionCookieName(): string {
   // __Host- prefix: cookie is bound to this exact host, HTTPS-only, path "/".
-  return isProduction() ? "__Host-aura_session" : "aura_session";
+  return isProduction() ? "__Host-mhm_session" : "mhm_session";
 }
 
 export interface SessionUser {

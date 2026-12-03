@@ -295,11 +295,11 @@ export function CheckoutForm({ cart, zones, pickup, prefill, isSignedIn, payment
                     </Field>
                     {!isSignedIn ? (
                       <p className="mt-3 text-xs text-muted">
-                        Have an account?{" "}
+                        No account needed. Already have one?{" "}
                         <Link href="/account/login?next=/checkout" className="link-underline-static text-espresso">
                           Sign in
-                        </Link>{" "}
-                        for faster checkout. Guest checkout is welcome.
+                        </Link>
+                        .
                       </p>
                     ) : null}
                   </div>

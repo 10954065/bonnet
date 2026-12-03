@@ -66,6 +66,8 @@ export interface ProductDetailData {
   seoTitle: string | null;
   seoDescription: string | null;
   updatedAt: string;
+  /** Present when the piece can be personalised in the studio. */
+  personalization: { feePesewas: number } | null;
 }
 
 export interface NavCategory {
@@ -130,4 +132,16 @@ export interface ProductListResult {
     colors: ColorOption[];
     priceRange: { min: number; max: number };
   };
+}
+
+/** A bonnet offered in the personalisation studio. Prices in pesewas; fee is added per piece. */
+export interface PersonalizableProduct {
+  id: string;
+  slug: string;
+  name: string;
+  shortDescription: string | null;
+  imageUrl: string | null;
+  imageAlt: string;
+  feePesewas: number;
+  variants: Pick<VariantData, "id" | "name" | "color" | "colorHex" | "pricePesewas" | "available" | "lowStock">[];
 }

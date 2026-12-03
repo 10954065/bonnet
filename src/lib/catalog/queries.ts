@@ -8,12 +8,14 @@ import { TAGS } from "@/lib/cache-tags";
 import { db } from "@/lib/db";
 import { showSampleData } from "@/lib/env";
 import { toPesewas } from "@/lib/money";
+import { personalizationFeePesewas } from "@/lib/personalization/pricing";
 
 import type {
   CategoryData,
   CollectionData,
   ColorOption,
   NavCategory,
+  PersonalizableProduct,
   ProductCardData,
   ProductDetailData,
   ProductListParams,
@@ -401,6 +403,7 @@ export async function getProductBySlug(slug: string): Promise<ProductDetailData 
     seoTitle: row.seoTitle,
     seoDescription: row.seoDescription,
     updatedAt: row.updatedAt.toISOString(),
+    personalization: row.isPersonalizable ? { feePesewas: personalizationFeePesewas(row) } : null,
   };
 }
 
@@ -457,4 +460,52 @@ export async function getProductSitemapEntries(): Promise<{ slug: string; update
   cacheLife("hours");
 
   return db.product.findMany({ where: visibleWhere(), select: { slug: true, updatedAt: true } });
+}
+
+/** Cards for a visitor's wishlist, in the order given (ids come from the visitor's browser or account). */
+export async function getProductCardsByIds(ids: string[], limit = 60): Promise<ProductCardData[]> {
+  const unique = [...new Set(ids)].slice(0, limit);
+  if (unique.length === 0) return [];
+  const rows = await db.product.findMany({
+    where: { ...visibleWhere(), id: { in: unique } },
+    select: cardSelect,
+  });
+  const byId = new Map(rows.map((row) => [row.id, toCard(row)]));
+  return unique.map((id) => byId.get(id)).filter((card): card is ProductCardData => Boolean(card));
+}
+
+/** Bonnets available in the personalisation studio, with their satin colours. */
+export async function getPersonalizableProducts(): Promise<PersonalizableProduct[]> {
+  "use cache";
+  cacheTag(TAGS.catalog);
+  cacheLife("hours");
+
+  const rows = await db.product.findMany({
+    where: { ...visibleWhere(), isPersonalizable: true },
+    orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+    take: 12,
+    include: {
+      images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true } },
+      variants: { where: { isActive: true }, orderBy: { sortOrder: "asc" } },
+    },
+  });
+
+  return rows.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    shortDescription: row.shortDescription,
+    imageUrl: row.images[0]?.url ?? null,
+    imageAlt: row.images[0]?.alt ?? row.name,
+    feePesewas: personalizationFeePesewas(row),
+    variants: row.variants.map((variant) => ({
+      id: variant.id,
+      name: variant.name,
+      color: variant.color,
+      colorHex: variant.colorHex,
+      pricePesewas: variant.price === null ? toPesewas(row.price) : toPesewas(variant.price),
+      available: Math.max(0, Math.min(variant.stock, storeConfig.personalization.maxQuantityPerDesign)),
+      lowStock: variant.stock > 0 && variant.stock <= storeConfig.catalog.lowStockThreshold,
+    })),
+  }));
 }

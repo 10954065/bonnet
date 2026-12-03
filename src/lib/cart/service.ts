@@ -10,6 +10,8 @@ import { db } from "@/lib/db";
 import { resolveDiscount } from "@/lib/discounts/service";
 import { isProduction, showSampleData } from "@/lib/env";
 import { toPesewas } from "@/lib/money";
+import { parseStoredPersonalization } from "@/lib/personalization/options";
+import { linePricing } from "@/lib/personalization/pricing";
 import { calculateDiscount } from "@/lib/pricing";
 import { generateToken, hashToken } from "@/lib/security/tokens";
 
@@ -36,6 +38,7 @@ export const cartInclude = {
               isSample: true,
               price: true,
               compareAtPrice: true,
+              personalizationFee: true,
               images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true } },
             },
           },
@@ -48,7 +51,7 @@ export const cartInclude = {
 export type CartRow = Prisma.CartGetPayload<{ include: typeof cartInclude }>;
 
 export function cartCookieName(): string {
-  return isProduction() ? "__Host-aura_cart" : "aura_cart";
+  return isProduction() ? "__Host-mhm_cart" : "mhm_cart";
 }
 
 async function readCartToken(): Promise<string | undefined> {
@@ -115,10 +118,12 @@ export function toCartLines(cart: CartRow): CartLineView[] {
   return cart.items.map((item) => {
     const { variant } = item;
     const product = variant.product;
-    const unit = variant.price === null ? toPesewas(product.price) : toPesewas(variant.price);
+    const personalization = parseStoredPersonalization(item.personalization);
+    const { unitPesewas: unit, feePesewas } = linePricing(product, variant, personalization !== null);
     const compareRaw = variant.compareAtPrice ?? product.compareAtPrice;
     const compare = compareRaw === null ? null : toPesewas(compareRaw);
-    const maxQuantity = Math.max(0, Math.min(variant.stock, storeConfig.cart.maxQuantityPerLine));
+    const perLineCap = personalization ? storeConfig.personalization.maxQuantityPerDesign : storeConfig.cart.maxQuantityPerLine;
+    const maxQuantity = Math.max(0, Math.min(variant.stock, perLineCap));
     const image = product.images[0];
     return {
       id: item.id,
@@ -127,7 +132,10 @@ export function toCartLines(cart: CartRow): CartLineView[] {
       productSlug: product.slug,
       productName: product.name,
       variantName: variant.name,
+      personalization,
+      personalizationFeePesewas: feePesewas,
       color: variant.color,
+      colorHex: variant.colorHex,
       size: variant.size,
       imageUrl: variant.imageUrl ?? image?.url ?? null,
       imageAlt: image?.alt ?? product.name,
@@ -201,12 +209,27 @@ export async function mergeGuestCartIntoUser(userId: string): Promise<void> {
 
   await db.$transaction(async (tx) => {
     for (const item of guest.items) {
-      const existing = userCart.items.find((line) => line.variantId === item.variantId);
-      const quantity = Math.min((existing?.quantity ?? 0) + item.quantity, storeConfig.cart.maxQuantityPerLine);
+      const existing = userCart.items.find(
+        (line) => line.variantId === item.variantId && line.personalizationKey === item.personalizationKey,
+      );
+      const cap = item.personalizationKey ? storeConfig.personalization.maxQuantityPerDesign : storeConfig.cart.maxQuantityPerLine;
+      const quantity = Math.min((existing?.quantity ?? 0) + item.quantity, cap);
       await tx.cartItem.upsert({
-        where: { cartId_variantId: { cartId: userCart.id, variantId: item.variantId } },
+        where: {
+          cartId_variantId_personalizationKey: {
+            cartId: userCart.id,
+            variantId: item.variantId,
+            personalizationKey: item.personalizationKey,
+          },
+        },
         update: { quantity },
-        create: { cartId: userCart.id, variantId: item.variantId, quantity },
+        create: {
+          cartId: userCart.id,
+          variantId: item.variantId,
+          quantity,
+          personalizationKey: item.personalizationKey,
+          personalization: item.personalization ?? undefined,
+        },
       });
     }
     if (guest.discountCode && !userCart.discountCode) {

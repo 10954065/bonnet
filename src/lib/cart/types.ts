@@ -1,5 +1,7 @@
 /** Client-safe cart shapes. All money values are pesewas computed on the server. */
 
+import type { Personalization } from "@/lib/personalization/options";
+
 export type LineIssue = "unavailable" | "out-of-stock" | "insufficient-stock";
 
 export interface CartLineView {
@@ -9,7 +11,11 @@ export interface CartLineView {
   productSlug: string;
   productName: string;
   variantName: string;
+  /** Studio choices when the piece is personalised; null for standard items. */
+  personalization: Personalization | null;
+  personalizationFeePesewas: number;
   color: string | null;
+  colorHex: string | null;
   size: string | null;
   imageUrl: string | null;
   imageAlt: string;

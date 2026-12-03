@@ -19,7 +19,16 @@ export const storeConfig = {
   checkout: {
     /** Stock is held for an unpaid order for this many minutes. */
     reservationMinutes: 45,
-    orderNumberPrefix: "AUR",
+    orderNumberPrefix: "MHM",
+  },
+
+  personalization: {
+    /** Fee (GH₵) added to a personalised piece when the product has no fee of its own. */
+    defaultFee: 30,
+    /** Shown in the studio, bag and emails. */
+    productionTime: "2–4 working days",
+    /** At most this many of one personalised design per order line. */
+    maxQuantityPerDesign: 5,
   },
 
   catalog: {

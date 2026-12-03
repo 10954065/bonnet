@@ -14,6 +14,8 @@ import { showSampleData } from "@/lib/env";
 import { describeError, logger } from "@/lib/logger";
 import { toDecimalString, toPesewas } from "@/lib/money";
 import { computeTotals, type Totals } from "@/lib/pricing";
+import { parseStoredPersonalization } from "@/lib/personalization/options";
+import { linePricing } from "@/lib/personalization/pricing";
 import { generateOrderNumber, generateToken, hashToken } from "@/lib/security/tokens";
 import { verifyTransaction, type PaystackVerification } from "@/lib/payments/paystack";
 
@@ -114,8 +116,10 @@ export async function createOrderFromCart(
         const visible = product.status === "ACTIVE" && variant.isActive && (!product.isSample || showSampleData());
         if (!visible) throw new CheckoutError(`${product.name} is no longer available. Please remove it from your bag.`);
         if (item.quantity > storeConfig.cart.maxQuantityPerLine) throw new CheckoutError("Please reduce the quantity of an item.");
-        const unitPricePesewas = variant.price === null ? toPesewas(product.price) : toPesewas(variant.price);
-        return { item, variant, product, unitPricePesewas, quantity: item.quantity };
+        const personalization = parseStoredPersonalization(item.personalization);
+        if (item.personalizationKey && !personalization) throw new CheckoutError(`Please re-create the personalisation for ${product.name}.`);
+        const pricing = linePricing(product, variant, personalization !== null);
+        return { item, variant, product, personalization, feePesewas: pricing.feePesewas, unitPricePesewas: pricing.unitPesewas, quantity: item.quantity };
       });
 
       const delivery = await quoteDelivery(input.delivery, tx);
@@ -196,6 +200,9 @@ export async function createOrderFromCart(
               size: line.variant.size,
               imageUrl: line.variant.imageUrl ?? line.product.images[0]?.url ?? null,
               unitPrice: toDecimalString(line.unitPricePesewas),
+              // The satin colour is kept with the snapshot so the design can be re-drawn exactly as ordered.
+              personalization: line.personalization ? { ...line.personalization, satinHex: line.variant.colorHex } : undefined,
+              personalizationFee: toDecimalString(line.feePesewas),
               quantity: line.quantity,
               lineTotal: toDecimalString(line.unitPricePesewas * line.quantity),
             })),
@@ -448,7 +455,7 @@ export async function applyVerification(paymentId: string, verification: Paystac
 // ─── Order access ────────────────────────────────────────────────────────────
 
 export function orderAccessCookieName(orderNumber: string): string {
-  return `aura_order_${orderNumber.replace(/[^A-Z0-9-]/gi, "")}`;
+  return `mhm_order_${orderNumber.replace(/[^A-Z0-9-]/gi, "")}`;
 }
 
 export function tokenMatchesOrder(token: string | undefined | null, accessTokenHash: string | null): boolean {

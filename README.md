@@ -1,11 +1,12 @@
-# AURA — Luxury Hair & Beauty Rituals
+# Mandy Hand Made — Handmade Satin Bonnets & Hair Rituals
 
-A cinematic, editorial e-commerce storefront for satin bonnets, silk essentials and
-hair accessories, built for a client of **Sunleon Router Enterprise**.
+A cinematic, editorial e-commerce storefront for handmade satin bonnets (personalised
+with the customer's name), silk essentials and hair accessories, built for a client of
+**Sunleon Router Enterprise**.
 
 > *Your beauty. Your ritual. Your softness.*
 
-AURA is a temporary brand name. The whole identity (name, tagline, palette, contact
+The whole brand identity (name, tagline, palette, contact
 details, social links, imagery) is centralised in [`src/config/brand.ts`](src/config/brand.ts)
 and [`src/config/media.ts`](src/config/media.ts), and runtime-editable from `/admin`.
 
@@ -20,6 +21,16 @@ and [`src/config/media.ts`](src/config/media.ts), and runtime-editable from `/ad
 | Email | Resend (HTTP API) |
 | Images | Cloudinary (falls back to local storage in development) |
 | Tests | Vitest (unit), Playwright (end-to-end) |
+
+## Highlights
+
+- **Personalisation studio** (`/personalise`): customers type a name, pick the lettering, lettering colour,
+  satin, band and a motif, and see a live illustrated preview before adding it to the bag. Choices are
+  re-validated on the server, the fee comes from the product, and the design is snapshotted onto the order
+  (and shown in emails) so it can be made exactly as ordered. Options live in
+  [`src/lib/personalization/options.ts`](src/lib/personalization/options.ts).
+- **Guest-first shopping**: no account is needed to order, track an order or keep a wishlist.
+- **Server-authoritative checkout** with Paystack, stock reservation and idempotent payment confirmation.
 
 ## Quick start
 

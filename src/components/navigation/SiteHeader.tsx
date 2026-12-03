@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, Search, User } from "lucide-react";
+import { Heart, Menu, Search, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence } from "motion/react";
@@ -117,6 +117,13 @@ export function SiteHeader({ storeName, logoUrl, categories, collections, whatsa
               {navTrigger("shop", "Shop")}
               {navTrigger("collections", "Collections")}
               <Link
+                href="/personalise"
+                onMouseEnter={scheduleClose}
+                className="eyebrow relative py-2 after:absolute after:inset-x-0 after:bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 after:ease-luxe hover:after:scale-x-100"
+              >
+                Personalise
+              </Link>
+              <Link
                 href="/our-story"
                 onMouseEnter={scheduleClose}
                 className="eyebrow relative py-2 after:absolute after:inset-x-0 after:bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 after:ease-luxe hover:after:scale-x-100"
@@ -142,6 +149,13 @@ export function SiteHeader({ storeName, logoUrl, categories, collections, whatsa
             >
               <Search size={19} strokeWidth={1.25} aria-hidden="true" />
             </button>
+            <Link
+              href="/wishlist"
+              aria-label="Wishlist"
+              className="hidden size-11 items-center justify-center transition-opacity hover:opacity-70 sm:flex"
+            >
+              <Heart size={18} strokeWidth={1.25} aria-hidden="true" />
+            </Link>
             <Link
               href="/account"
               aria-label="Account"

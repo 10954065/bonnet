@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ShoppingBag, User, X } from "lucide-react";
+import { ChevronDown, Heart, PackageSearch, ShoppingBag, User, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
@@ -25,6 +25,7 @@ interface MobileMenuProps {
 
 const primaryLinks = [
   { label: "Shop all", href: "/shop" },
+  { label: "Personalise a bonnet", href: "/personalise" },
   { label: "New arrivals", href: "/shop/new-arrivals" },
   { label: "Best sellers", href: "/shop/best-sellers" },
   { label: "Our story", href: "/our-story" },
@@ -182,6 +183,12 @@ export function MobileMenu({ open, onClose, storeName, logoUrl, categories, coll
             </Link>
             <Link href="/cart" onClick={onClose} className="flex items-center gap-3 py-3">
               <ShoppingBag size={18} strokeWidth={1.25} aria-hidden="true" /> Bag
+            </Link>
+            <Link href="/wishlist" onClick={onClose} className="flex items-center gap-3 py-3">
+              <Heart size={18} strokeWidth={1.25} aria-hidden="true" /> Wishlist
+            </Link>
+            <Link href="/order-lookup" onClick={onClose} className="flex items-center gap-3 py-3">
+              <PackageSearch size={18} strokeWidth={1.25} aria-hidden="true" /> Track an order
             </Link>
             {whatsappUrl ? (
               <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 py-3">

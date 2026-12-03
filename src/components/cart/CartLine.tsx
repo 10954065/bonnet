@@ -3,8 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { BonnetPreview } from "@/components/personalize/BonnetPreview";
 import { LINE_ISSUE_MESSAGES, type CartLineView } from "@/lib/cart/types";
 import { formatMoney } from "@/lib/money";
+import { describePersonalization } from "@/lib/personalization/options";
 import { cn } from "@/lib/utils";
 
 import { QuantityStepper } from "./QuantityStepper";
@@ -18,7 +20,13 @@ export function CartLine({ line, onNavigate, size = "sm" }: { line: CartLineView
   return (
     <li data-testid="cart-line" className={cn("flex gap-4 py-5", blocked && "opacity-70")}>
       <Link href={href} onClick={onNavigate} className={cn("relative shrink-0 overflow-hidden bg-sand", size === "sm" ? "h-28 w-22" : "h-36 w-28")}>
-        {line.imageUrl ? <Image src={line.imageUrl} alt={line.imageAlt} fill sizes="120px" className="object-cover" /> : null}
+        {line.personalization ? (
+          <span className="absolute inset-0 flex items-center bg-[radial-gradient(ellipse_at_50%_40%,#fffdf9,#ece3d6)] px-0.5">
+            <BonnetPreview design={{ satinHex: line.colorHex, ...line.personalization }} label={`Your design: ${line.personalization.name}`} />
+          </span>
+        ) : line.imageUrl ? (
+          <Image src={line.imageUrl} alt={line.imageAlt} fill sizes="120px" className="object-cover" />
+        ) : null}
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start justify-between gap-3">
@@ -27,6 +35,16 @@ export function CartLine({ line, onNavigate, size = "sm" }: { line: CartLineView
               {line.productName}
             </Link>
             <p className="mt-1 text-xs text-muted">{line.variantName}</p>
+            {line.personalization ? (
+              <dl className="mt-1.5 space-y-0.5 text-xs text-espresso/75" data-testid="cart-personalization">
+                {describePersonalization(line.personalization).map((row) => (
+                  <div key={row.label} className="flex gap-1.5">
+                    <dt className="text-muted">{row.label}:</dt>
+                    <dd className={row.label === "Name" ? "font-medium text-espresso" : undefined}>{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
           </div>
           <p className="shrink-0 text-sm tabular-nums">{formatMoney(line.lineTotalPesewas)}</p>
         </div>

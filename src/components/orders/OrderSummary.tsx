@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { BonnetPreview } from "@/components/personalize/BonnetPreview";
 import type { AccessibleOrder } from "@/lib/orders/access";
 import { formatMoney, toPesewas } from "@/lib/money";
+import { describePersonalization, parseStoredPersonalization, storedSatinHex } from "@/lib/personalization/options";
 import { enumLabel, formatDateTime } from "@/lib/utils";
 
 /** Order lines, totals and delivery details. Shared by the confirmation page and the account. */
@@ -14,10 +16,18 @@ export function OrderSummary({ order }: { order: AccessibleOrder }) {
       <div className="lg:col-span-7">
         <h2 className="eyebrow mb-4">Items</h2>
         <ul className="divide-y divide-line border-y border-line">
-          {order.items.map((item) => (
+          {order.items.map((item) => {
+            const personalization = parseStoredPersonalization(item.personalization);
+            return (
             <li key={item.id} className="flex gap-4 py-5">
               <div className="relative h-24 w-20 shrink-0 overflow-hidden bg-sand">
-                {item.imageUrl ? <Image src={item.imageUrl} alt="" fill sizes="80px" className="object-cover" /> : null}
+                {personalization ? (
+                  <span className="absolute inset-0 flex items-center bg-[radial-gradient(ellipse_at_50%_40%,#fffdf9,#ece3d6)]">
+                    <BonnetPreview design={{ satinHex: storedSatinHex(item.personalization), ...personalization }} label={`Design for ${personalization.name}`} />
+                  </span>
+                ) : item.imageUrl ? (
+                  <Image src={item.imageUrl} alt="" fill sizes="80px" className="object-cover" />
+                ) : null}
               </div>
               <div className="min-w-0 flex-1">
                 {item.productSlug ? (
@@ -30,10 +40,18 @@ export function OrderSummary({ order }: { order: AccessibleOrder }) {
                 <p className="mt-1 text-xs text-muted">
                   {item.variantName} · Qty {item.quantity}
                 </p>
+                {personalization ? (
+                  <p className="mt-1.5 text-xs leading-relaxed text-espresso/75">
+                    {describePersonalization(personalization)
+                      .map((row) => `${row.label}: ${row.value}`)
+                      .join(" · ")}
+                  </p>
+                ) : null}
               </div>
               <p className="text-sm tabular-nums">{formatMoney(toPesewas(item.lineTotal))}</p>
             </li>
-          ))}
+            );
+          })}
         </ul>
         <dl className="mt-6 space-y-2.5 text-sm">
           <div className="flex justify-between">

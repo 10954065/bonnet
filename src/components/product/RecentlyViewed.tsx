@@ -6,7 +6,7 @@ import { ProductCard } from "@/components/products/ProductCard";
 import type { ProductCardData } from "@/lib/catalog/types";
 import { fetchRecentlyViewed } from "@/lib/wishlist/actions";
 
-const STORAGE_KEY = "aura:recently-viewed";
+const STORAGE_KEY = "mhm:recently-viewed";
 const LIMIT = 8;
 
 function readSlugs(): string[] {

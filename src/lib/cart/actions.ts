@@ -10,6 +10,7 @@ import { showSampleData } from "@/lib/env";
 import { describeError, logger } from "@/lib/logger";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { getClientIp } from "@/lib/security/request";
+import { personalizationKey, personalizationSchema, type Personalization } from "@/lib/personalization/options";
 
 import { buildCartView, findCurrentCart, getCartView, getOrCreateCart, loadCart } from "./service";
 import type { CartActionResult, CartView, StorefrontState } from "./types";
@@ -40,6 +41,30 @@ export async function fetchStorefrontState(): Promise<StorefrontState> {
 }
 
 export async function addToCart(variantIdInput: string, quantityInput: number): Promise<CartActionResult> {
+  return addLine(variantIdInput, quantityInput, null);
+}
+
+/**
+ * Adds a personalised piece from the studio. The choices are re-validated
+ * here and the fee comes from the product — nothing priced by the browser.
+ */
+export async function addPersonalizedToCart(
+  variantIdInput: string,
+  quantityInput: number,
+  personalizationInput: unknown,
+): Promise<CartActionResult> {
+  const personalization = personalizationSchema.safeParse(personalizationInput);
+  if (!personalization.success) {
+    return fail(personalization.error.issues[0]?.message ?? "Please check your personalisation.");
+  }
+  return addLine(variantIdInput, quantityInput, personalization.data);
+}
+
+async function addLine(
+  variantIdInput: string,
+  quantityInput: number,
+  personalization: Personalization | null,
+): Promise<CartActionResult> {
   const variantId = idSchema.safeParse(variantIdInput);
   const quantity = quantitySchema.safeParse(quantityInput);
   if (!variantId.success || !quantity.success || quantity.data < 1) return fail("Please choose a valid option.");
@@ -50,7 +75,12 @@ export async function addToCart(variantIdInput: string, quantityInput: number): 
   try {
     const variant = await db.productVariant.findUnique({
       where: { id: variantId.data },
-      select: { id: true, stock: true, isActive: true, product: { select: { status: true, isSample: true } } },
+      select: {
+        id: true,
+        stock: true,
+        isActive: true,
+        product: { select: { status: true, isSample: true, isPersonalizable: true } },
+      },
     });
     const visible =
       variant &&
@@ -58,30 +88,41 @@ export async function addToCart(variantIdInput: string, quantityInput: number): 
       variant.product.status === "ACTIVE" &&
       (!variant.product.isSample || showSampleData());
     if (!variant || !visible) return fail("This item is no longer available.");
+    if (personalization && !variant.product.isPersonalizable) return fail("This piece can't be personalised.");
 
-    const max = Math.min(variant.stock, storeConfig.cart.maxQuantityPerLine);
-    if (max <= 0) return fail("Sorry, this option is sold out.");
-
+    const key = personalization ? personalizationKey(personalization) : "";
+    const perLineCap = personalization ? storeConfig.personalization.maxQuantityPerDesign : storeConfig.cart.maxQuantityPerLine;
     const cart = await getOrCreateCart();
-    const existing = cart.items.find((item) => item.variantId === variant.id);
+    const existing = cart.items.find((item) => item.variantId === variant.id && item.personalizationKey === key);
+    // Personalised and plain lines of the same colour draw on the same stock.
+    const otherLinesOfVariant = cart.items
+      .filter((item) => item.variantId === variant.id && item !== existing)
+      .reduce((sum, item) => sum + item.quantity, 0);
+    const max = Math.min(variant.stock - otherLinesOfVariant, perLineCap);
+    if (variant.stock <= 0) return fail("Sorry, this colour is sold out.");
+
     const desired = (existing?.quantity ?? 0) + quantity.data;
     if (desired > max) {
-      return fail(
-        existing
-          ? `You already have ${existing.quantity} in your bag — only ${max} available.`
-          : `Only ${max} available.`,
-      );
+      if (max <= 0) return fail("You already have all the available stock of this colour in your bag.");
+      return fail(existing ? `You already have ${existing.quantity} in your bag — only ${max} available.` : `Only ${max} available.`);
     }
     if (!existing && cart.items.length >= storeConfig.cart.maxLines) {
       return fail("Your bag is full. Please check out or remove an item first.");
     }
 
     await db.cartItem.upsert({
-      where: { cartId_variantId: { cartId: cart.id, variantId: variant.id } },
+      where: { cartId_variantId_personalizationKey: { cartId: cart.id, variantId: variant.id, personalizationKey: key } },
       update: { quantity: desired },
-      create: { cartId: cart.id, variantId: variant.id, quantity: desired },
+      create: {
+        cartId: cart.id,
+        variantId: variant.id,
+        quantity: desired,
+        personalizationKey: key,
+        personalization: personalization ?? undefined,
+      },
     });
-    return { ok: true, cart: await viewOf(cart.id), message: "Added to your bag." };
+    const message = personalization ? `${personalization.name}'s bonnet is in your bag.` : "Added to your bag.";
+    return { ok: true, cart: await viewOf(cart.id), message };
   } catch (error) {
     logger.error("addToCart failed", describeError(error));
     return fail("We couldn't add that just now. Please try again.");
@@ -102,7 +143,11 @@ export async function updateCartItem(itemIdInput: string, quantityInput: number)
     return { ok: true, cart: await viewOf(cart.id) };
   }
 
-  const max = Math.min(item.variant.stock, storeConfig.cart.maxQuantityPerLine);
+  const perLineCap = item.personalizationKey ? storeConfig.personalization.maxQuantityPerDesign : storeConfig.cart.maxQuantityPerLine;
+  const otherLinesOfVariant = cart.items
+    .filter((line) => line.variantId === item.variantId && line.id !== item.id)
+    .reduce((sum, line) => sum + line.quantity, 0);
+  const max = Math.min(item.variant.stock - otherLinesOfVariant, perLineCap);
   if (quantity.data > max) {
     return fail(max > 0 ? `Only ${max} available.` : "Sorry, this option is now sold out.");
   }
