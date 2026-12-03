@@ -128,59 +128,62 @@
   }
 }
 
-@layer components {
-  /* Small uppercase label used above headings. */
-  .eyebrow {
-    font-family: var(--font-sans);
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: var(--tracking-luxe);
-    text-transform: uppercase;
-  }
+/*
+ * Custom utilities (declared with @utility so they work with variants,
+ * e.g. `lg:section-pad` or `[&_a]:link-underline-static`).
+ */
 
-  .container-luxe {
-    width: 100%;
-    margin-inline: auto;
-    max-width: 1520px;
-    padding-inline: clamp(1rem, 0.5rem + 2.6vw, 3.5rem);
-  }
+/* Small uppercase label used above headings. */
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: var(--tracking-luxe);
+  text-transform: uppercase;
+}
 
-  .section-pad {
-    padding-block: clamp(4.5rem, 3rem + 6vw, 10rem);
-  }
+@utility container-luxe {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 1520px;
+  padding-inline: clamp(1rem, 0.5rem + 2.6vw, 3.5rem);
+}
 
-  /* Underline that grows from the left on hover — editorial link treatment. */
-  .link-underline {
-    background-image: linear-gradient(currentColor, currentColor);
-    background-size: 0% 1px;
-    background-position: 0 100%;
-    background-repeat: no-repeat;
-    transition: background-size 0.5s var(--ease-luxe);
-    padding-bottom: 2px;
-  }
-  .link-underline:hover,
-  .link-underline:focus-visible {
+@utility section-pad {
+  padding-block: clamp(4.5rem, 3rem + 6vw, 10rem);
+}
+
+/* Underline that grows from the left on hover — editorial link treatment. */
+@utility link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.5s var(--ease-luxe);
+  padding-bottom: 2px;
+  &:hover,
+  &:focus-visible {
     background-size: 100% 1px;
   }
+}
 
-  .link-underline-static {
-    background-image: linear-gradient(currentColor, currentColor);
-    background-size: 100% 1px;
-    background-position: 0 100%;
-    background-repeat: no-repeat;
-    transition: background-size 0.5s var(--ease-luxe);
-    padding-bottom: 2px;
-  }
-  .link-underline-static:hover {
+@utility link-underline-static {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 100% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.5s var(--ease-luxe);
+  padding-bottom: 2px;
+  &:hover {
     background-size: 30% 1px;
   }
+}
 
-  /* Subtle film grain for dark editorial sections. */
-  .grain {
-    position: relative;
-    isolation: isolate;
-  }
-  .grain::after {
+/* Subtle film grain for dark editorial sections. */
+@utility grain {
+  position: relative;
+  isolation: isolate;
+  &::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -189,16 +192,16 @@
     opacity: 0.06;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
+}
 
-  .skeleton {
-    background-color: var(--color-champagne);
-    animation: var(--animate-shimmer);
-  }
+@utility skeleton {
+  background-color: var(--color-champagne);
+  animation: var(--animate-shimmer);
+}
 
-  .no-scrollbar {
-    scrollbar-width: none;
-  }
-  .no-scrollbar::-webkit-scrollbar {
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
     display: none;
   }
 }
