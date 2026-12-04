@@ -10,9 +10,9 @@ import { EASE_LUXE } from "@/components/motion/Reveal";
 
 const suggestions = [
   { label: "Satin bonnet", href: "/shop?q=bonnet" },
-  { label: "Scrunchies", href: "/shop/category/scrunchies" },
-  { label: "Silk pillowcase", href: "/shop/category/silk-pillowcases" },
-  { label: "Gift sets", href: "/shop/category/gift-sets" },
+  { label: "Personalised bonnet", href: "/personalise" },
+  { label: "Oversized bonnet", href: "/shop/category/oversized-bonnets" },
+  { label: "Bonnets to gift", href: "/collections/bonnets-to-gift" },
 ];
 
 export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {

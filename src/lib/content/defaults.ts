@@ -11,7 +11,7 @@ export const defaultContent: { [K in SectionKey]: SectionContent<K> } = {
     eyebrow: brand.descriptor,
     headlineLines: ["Your beauty.", "Your ritual.", "Your softness."],
     subheading:
-      "Thoughtfully curated essentials for your hair, your beauty, and your everyday rituals.",
+      "Satin bonnets handmade in Ghana — to protect your hair through the night, personalised with your name.",
     primaryCta: { label: "Discover the collection", href: "/shop" },
     secondaryCta: { label: "Our story", href: "/our-story" },
     image: { src: media.hero.src, alt: media.hero.alt },
@@ -21,17 +21,17 @@ export const defaultContent: { [K in SectionKey]: SectionContent<K> } = {
   statement: {
     eyebrow: "The ritual",
     quote: "Beauty is found in the rituals we return to.",
-    body: "Quiet, considered pieces for the moments you set aside for yourself — at the end of the day, and at the start of the next.",
+    body: "Bonnets made by hand, one at a time — for the moments you set aside for yourself at the end of the day, and the hair you wake up to the next.",
   },
   featured_collections: {
     eyebrow: "Collections",
-    heading: "Curated for every ritual",
-    collectionSlugs: ["satin-bonnets", "hair-accessories", "silk-essentials", "beauty-rituals"],
+    heading: "A bonnet for every crown",
+    collectionSlugs: ["satin-bonnets", "personalised-bonnets", "oversized-bonnets", "bonnets-to-gift"],
   },
   bestsellers: {
     eyebrow: "Best sellers",
     heading: "The pieces you'll love.",
-    subheading: "Everyday essentials, elevated.",
+    subheading: "Our most-loved bonnets.",
     source: "bestsellers",
     limit: 8,
     cta: { label: "Shop all", href: "/shop" },
@@ -39,8 +39,8 @@ export const defaultContent: { [K in SectionKey]: SectionContent<K> } = {
   editorial_banner: {
     eyebrow: "The softness edit",
     headline: "Make softness a lifestyle.",
-    body: "Satin, silk and the small comforts that turn an evening routine into a ritual worth keeping.",
-    cta: { label: "Explore our rituals", href: "/collections/beauty-rituals" },
+    body: "Smooth satin that cradles your hair while you sleep, so you wake up to softness.",
+    cta: { label: "Shop satin bonnets", href: "/collections/satin-bonnets" },
     image: { src: media.editorialBanner.src, alt: media.editorialBanner.alt },
     focalPoint: "50% 40%",
   },
@@ -56,7 +56,7 @@ export const defaultContent: { [K in SectionKey]: SectionContent<K> } = {
     heading: "The little things we do for ourselves matter.",
     paragraphs: [
       `${brand.name} was created around the belief that the little things we do for ourselves matter.`,
-      "From the softness of satin to the comfort of your nighttime routine, every detail is an invitation to care for yourself a little more.",
+      "From the softness of the satin to the comfort of the band, every bonnet is an invitation to care for yourself a little more.",
     ],
     cta: { label: "Discover our story", href: "/our-story" },
     image: { src: media.brandStory.src, alt: media.brandStory.alt },
@@ -66,16 +66,16 @@ export const defaultContent: { [K in SectionKey]: SectionContent<K> } = {
     heading: "Considered in every detail",
     items: [
       {
-        title: "Thoughtfully selected essentials",
-        body: "A small, edited range — chosen for how it looks, how it feels and how it fits into real routines.",
+        title: "Made by hand",
+        body: "Every bonnet is cut, sewn and finished by hand in Ghana — never mass-produced.",
       },
       {
-        title: "Beauty meets function",
-        body: "Pieces made to be used every day, with finishes and details that feel special every time.",
+        title: "Kind to your hair",
+        body: "Smooth satin glides over your hair instead of pulling at it, helping your style last through the night.",
       },
       {
-        title: "Designed for everyday rituals",
-        body: "From night-time hair care to the morning reset, each piece has a place in your routine.",
+        title: "Room for every style",
+        body: "From short cuts to long braids and locs, there is a size and shape for your hair.",
       },
       {
         title: "Customer-focused service",
@@ -100,16 +100,16 @@ export const defaultContent: { [K in SectionKey]: SectionContent<K> } = {
   our_story: {
     eyebrow: "Our story",
     heading: "Care, made into a ritual.",
-    intro: `${brand.name} began with a simple idea: the small things we do for ourselves deserve to feel beautiful. A satin bonnet before bed. A silk pillowcase. A moment of quiet before the day begins.`,
+    intro: `${brand.name} began with a simple idea: the small things we do for ourselves deserve to feel beautiful. A satin bonnet before bed, made by hand — with your name on it if you like. A moment of quiet before the day begins.`,
     image: { src: media.brandStory.src, alt: media.brandStory.alt },
     chapters: [
       {
         heading: "Softness, by design",
-        body: "We curate pieces in satin and silk with finishes that feel considered — generous proportions, comfortable bands and colours that sit beautifully together.",
+        body: "We make bonnets in satin with finishes that feel considered — generous proportions, comfortable bands and colours that sit beautifully together.",
       },
       {
         heading: "Made for real routines",
-        body: "Everything we offer is chosen to be used, not saved for best. The everyday is where rituals are made.",
+        body: "Every bonnet is made to be worn, not saved for best. The everyday is where rituals are made.",
       },
       {
         heading: "Here for you",

@@ -11,11 +11,19 @@ import { NewsletterSection } from "@/components/newsletter/NewsletterSection";
 import { PersonaliseFeature } from "@/components/personalize/PersonaliseFeature";
 import { ProductShowcase } from "@/components/products/ProductShowcase";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { getPersonalizableProducts } from "@/lib/catalog/queries";
 import { getSections, getStoreSettings, type SectionMap } from "@/lib/content/queries";
+import type { StudioCustomization } from "@/lib/customization/settings";
 import { HOMEPAGE_SECTION_KEYS, type SectionKey } from "@/lib/content/schemas";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 
-function renderSection(key: SectionKey, sections: SectionMap): ReactNode {
+/** The 3D set-up the homepage shows: the first published bonnet studio, without its prices. */
+async function getShowcaseStudio(): Promise<StudioCustomization | null> {
+  const studio = (await getPersonalizableProducts()).find((product) => product.studio)?.studio ?? null;
+  return studio ? { ...studio, options: [] } : null;
+}
+
+function renderSection(key: SectionKey, sections: SectionMap, studio: StudioCustomization | null): ReactNode {
   switch (key) {
     case "hero":
       return <Hero key={key} content={sections.hero.content} />;
@@ -28,7 +36,7 @@ function renderSection(key: SectionKey, sections: SectionMap): ReactNode {
     case "editorial_banner":
       return <EditorialBanner key={key} content={sections.editorial_banner.content} />;
     case "personalise_feature":
-      return <PersonaliseFeature key={key} content={sections.personalise_feature.content} />;
+      return <PersonaliseFeature key={key} content={sections.personalise_feature.content} studio={studio} />;
     case "brand_story":
       return <BrandStory key={key} content={sections.brand_story.content} />;
     case "benefits":
@@ -43,7 +51,7 @@ function renderSection(key: SectionKey, sections: SectionMap): ReactNode {
 }
 
 export default async function HomePage() {
-  const [sections, settings] = await Promise.all([getSections(), getStoreSettings()]);
+  const [sections, settings, studio] = await Promise.all([getSections(), getStoreSettings(), getShowcaseStudio()]);
 
   // The hero always leads (the header overlays it); remaining sections follow the admin-defined order.
   const ordered = HOMEPAGE_SECTION_KEYS.filter((key) => key !== "hero" && sections[key].isEnabled).sort(
@@ -63,8 +71,8 @@ export default async function HomePage() {
         })}
       />
       <JsonLd data={websiteJsonLd(settings.storeName)} />
-      {sections.hero.isEnabled ? renderSection("hero", sections) : <div aria-hidden="true" className="-mt-16 h-16 bg-night lg:-mt-[76px] lg:h-[76px]" />}
-      {ordered.map((key) => renderSection(key, sections))}
+      {sections.hero.isEnabled ? renderSection("hero", sections, studio) : <div aria-hidden="true" className="-mt-16 h-16 bg-night lg:-mt-[76px] lg:h-[76px]" />}
+      {ordered.map((key) => renderSection(key, sections, studio))}
     </>
   );
 }

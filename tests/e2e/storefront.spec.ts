@@ -18,6 +18,29 @@ test("no page scrolls sideways on a phone", async ({ page }, testInfo) => {
   }
 });
 
+test("a Home button leads back to the homepage", async ({ page, isMobile }) => {
+  await page.goto("/shop");
+  if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
+  const home = isMobile ? page.getByRole("dialog").getByRole("link", { name: "Home", exact: true }) : page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Home" });
+  await home.click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("the store sells bonnets only", async ({ page, request }) => {
+  await page.goto("/shop");
+  await expect(page.locator('main a[href^="/products/"]').first()).toBeVisible();
+  const slugs =await page.locator('main a[href^="/products/"]').evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute("href") ?? ""))]);
+  expect(slugs.length).toBeGreaterThan(0);
+  for (const slug of slugs) expect(slug, `${slug} is not a bonnet`).toMatch(/bonnet/);
+  await expect(page.locator("body")).not.toContainText(/scrunchie|pillowcase|hair claw|sleep mask|hair accessories/i);
+  // Old accessory links show "not found" and tell search engines not to index them.
+  for (const path of ["/shop/category/scrunchies", "/shop/category/silk-pillowcases", "/collections/hair-accessories", "/products/satin-scrunchie-trio"]) {
+    const html = await (await request.get(path)).text();
+    expect(html, path).toMatch(/<title>[^<]*not found/i);
+    expect(html, path).toContain('<meta name="robots" content="noindex"/>');
+  }
+});
+
 test("a product can be added to the bag from its page", async ({ page }) => {
   await page.goto("/shop");
   const href = await page.locator('a[href^="/products/"]').first().getAttribute("href");

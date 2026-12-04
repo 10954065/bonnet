@@ -1,7 +1,7 @@
-# Mandy Hand Made — Handmade Satin Bonnets & Hair Rituals
+# Mandy Hand Made — Handmade Satin Bonnets
 
-A cinematic, editorial e-commerce storefront for handmade satin bonnets (personalised
-with the customer's name), silk essentials and hair accessories, built for a client of
+A cinematic, editorial e-commerce storefront for handmade satin bonnets — the store sells
+bonnets only, personalised with the customer's name if they like — built for a client of
 **Sunleon Router Enterprise**.
 
 > *Your beauty. Your ritual. Your softness.*

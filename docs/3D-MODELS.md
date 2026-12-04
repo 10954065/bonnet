@@ -50,7 +50,7 @@ Go to Admin → Products → the bonnet → **3D studio set-up →**.
    - **Sizes:** your measured head-size range and crown depth, an optional extra price, and optionally a model made at that exact size.
    - **Patterns:** dots, leopard, floral, waves, or an uploaded tileable print, with the ink colour and repeat size.
    - **Linings:** a colour each.
-   - **Extras:** gift box, scrunchie and so on.
+   - **Extras:** gift box, gift note and so on.
    - **Codes:** each option's code is stored on orders, so don't reuse a code for something different.
 6. **Opening view.** Turn the preview to the angle customers should see first, then press **Use this view as the opening view**.
 7. **Save.**

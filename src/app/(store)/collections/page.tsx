@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Collections",
-  description: "Curated collections for every ritual — satin bonnets, silk essentials, hair accessories and more.",
+  description: "Bonnet collections — classic satin, personalised with your name, oversized for braids and locs, and bonnets to gift.",
   alternates: { canonical: "/collections" },
 };
 

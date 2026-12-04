@@ -28,13 +28,13 @@ const OPTIONS: StudioOption[] = [
   option({ kind: "SIZE", code: "l", label: "Large", available: false }),
   option({ kind: "LINING", code: "ivory", label: "Ivory lining", hex: "#EFE7DA" }),
   option({ kind: "PATTERN", code: "dots", label: "Polka dots", pricePesewas: 2000, pattern: parsePatternData({ style: "dots" }) }),
-  option({ kind: "EXTRA", code: "scrunchie", label: "Matching scrunchie", pricePesewas: 2500 }),
+  option({ kind: "EXTRA", code: "gift-note", label: "Handwritten gift note", pricePesewas: 2500 }),
   option({ kind: "EXTRA", code: "gift-box", label: "Gift box", pricePesewas: 1000 }),
 ];
 
 describe("studio option resolution", () => {
   it("prices a valid selection from the server-side option list", () => {
-    const result = resolveSelection(OPTIONS, { size: "xl", pattern: "dots", extras: ["scrunchie", "gift-box"] }, true);
+    const result = resolveSelection(OPTIONS, { size: "xl", pattern: "dots", extras: ["gift-note", "gift-box"] }, true);
     expect(result).toMatchObject({ ok: true, optionsPesewas: 1500 + 2000 + 2500 + 1000 });
   });
 

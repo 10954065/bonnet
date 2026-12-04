@@ -23,7 +23,7 @@ export default async function ReturnsPage() {
           heading: "Our approach",
           body: (
             <p>
-              Because bonnets, scrunchies and pillowcases are worn close to the hair and skin, we can only accept returns of
+              Because bonnets are worn close to the hair and skin, we can only accept returns of
               items that are unused, unwashed and in their original packaging. Please contact us within 7 days of delivery
               to request a return or exchange.
             </p>

@@ -96,6 +96,13 @@ whenever someone opens checkout, so a once-a-day job (the limit on Vercel Hobby)
 Push to the `main` branch; Vercel builds and deploys automatically, applying any new
 migrations first. Database changes are always additive migrations in `prisma/migrations/`.
 
+**Bonnets only.** The store sells bonnets only. If your database was seeded before that change,
+run the seed once more (step 5, with `SEED_SAMPLE_DATA="false"`). It removes the old scrunchie,
+pillowcase, hair-accessory, beauty and gift-set categories, collections and sample products, and
+updates homepage text you haven't edited. Products you added yourself in those categories, and any
+product on an order, are archived rather than deleted. The shop picks up the change within an hour,
+or straight away after the next deploy.
+
 ## Backups
 
 Turn on automated backups / point-in-time recovery in your database provider. Neon and

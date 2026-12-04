@@ -12,10 +12,10 @@
 export const brand = {
   name: "Mandy Hand Made",
   shortName: "Mandy",
-  descriptor: "Handmade Satin Bonnets & Hair Rituals",
+  descriptor: "Handmade Satin Bonnets",
   tagline: "Your beauty. Your ritual. Your softness.",
   description:
-    "Handmade satin bonnets — personalised with your name — plus silk essentials and hair accessories, made with care in Ghana.",
+    "Handmade satin bonnets — personalised with your name — made with care in Ghana.",
   legalName: "Mandy Hand Made",
   /** Optional logo image. When null, the typographic wordmark is used. */
   logoUrl: null as string | null,

@@ -15,7 +15,7 @@ const SECTIONS: { kind: OptionKind; title: string; hint: string; addLabel: strin
   { kind: "SIZE", title: "Sizes", hint: "Use your own measurements. Customers must choose a size when any are listed.", addLabel: "Add a size" },
   { kind: "PATTERN", title: "Patterns", hint: "Printed on the outer satin and the band when it matches. Plain satin is always offered.", addLabel: "Add a pattern" },
   { kind: "LINING", title: "Linings", hint: "Shown in the Inside view. “Matches the satin” is always offered.", addLabel: "Add a lining" },
-  { kind: "EXTRA", title: "Extras", hint: "Optional add-ons such as a scrunchie or gift box.", addLabel: "Add an extra" },
+  { kind: "EXTRA", title: "Extras", hint: "Optional add-ons such as a gift box.", addLabel: "Add an extra" },
 ];
 
 let counter = 0;

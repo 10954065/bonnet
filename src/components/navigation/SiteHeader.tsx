@@ -114,6 +114,14 @@ export function SiteHeader({ storeName, logoUrl, categories, collections, whatsa
               <Menu size={22} strokeWidth={1.25} aria-hidden="true" />
             </button>
             <nav aria-label="Primary" className="hidden items-center gap-9 lg:flex">
+              <Link
+                href="/"
+                aria-current={isHome ? "page" : undefined}
+                onMouseEnter={scheduleClose}
+                className="eyebrow relative py-2 after:absolute after:inset-x-0 after:bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 after:ease-luxe hover:after:scale-x-100 aria-[current=page]:after:scale-x-100"
+              >
+                Home
+              </Link>
               {navTrigger("shop", "Shop")}
               {navTrigger("collections", "Collections")}
               <Link

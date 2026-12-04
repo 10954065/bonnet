@@ -4,11 +4,12 @@ import { useGLTF, useProgress } from "@react-three/drei";
 import { Minus, Plus, RotateCcw, RotateCw, Undo2 } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
-import { Component, useCallback, useRef, useState, useSyncExternalStore, type MutableRefObject, type ReactNode } from "react";
+import { useCallback, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
 import type { ViewerApi, ViewerDesign, ViewerReport, ViewName } from "./types";
+import { useQuality, useWebGL, ViewerBoundary } from "./viewer-support";
 
 // three.js only downloads when a viewer is actually on screen.
 const BonnetCanvas = dynamic(() => import("./BonnetCanvas"), { ssr: false });
@@ -20,45 +21,6 @@ const VIEWS: { id: ViewName; label: string }[] = [
   { id: "top", label: "Top" },
   { id: "inside", label: "Inside" },
 ];
-
-let webglSupport: boolean | null = null;
-function detectWebGL(): boolean {
-  if (webglSupport !== null) return webglSupport;
-  try {
-    const canvas = document.createElement("canvas");
-    webglSupport = Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
-  } catch {
-    webglSupport = false;
-  }
-  return webglSupport;
-}
-const subscribeNever = () => () => {};
-function useWebGL(): boolean | null {
-  return useSyncExternalStore(subscribeNever, detectWebGL, () => null);
-}
-
-/** Phones and low-memory devices get a lighter mesh. */
-function detectQuality(): "high" | "low" {
-  const coarse = window.matchMedia("(pointer: coarse)").matches;
-  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
-  return coarse || memory < 4 || window.innerWidth < 768 ? "low" : "high";
-}
-function useQuality(): "high" | "low" {
-  return useSyncExternalStore(subscribeNever, detectQuality, () => "low");
-}
-
-class ViewerBoundary extends Component<{ onError: () => void; fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch() {
-    this.props.onError();
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
-}
 
 function ToolButton({ label, onClick, children, pressed }: { label: string; onClick: () => void; children: ReactNode; pressed?: boolean }) {
   return (

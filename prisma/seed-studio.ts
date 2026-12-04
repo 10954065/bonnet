@@ -51,7 +51,6 @@ const STUDIOS: { slug: string; construction: Prisma.InputJsonObject; options: Op
       ...SIZES,
       ...LININGS,
       ...PATTERNS,
-      { kind: "EXTRA", code: "scrunchie", label: "Matching satin scrunchie", priceDelta: 30, description: "Sewn from the same satin." },
       GIFT_BOX,
     ],
   },

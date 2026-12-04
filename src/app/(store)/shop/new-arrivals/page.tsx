@@ -7,7 +7,7 @@ import type { RawSearchParams } from "@/lib/catalog/params";
 
 export const metadata: Metadata = {
   title: "New Arrivals",
-  description: "The newest pieces for your hair and beauty rituals.",
+  description: "Our newest handmade bonnets.",
   alternates: { canonical: "/shop/new-arrivals" },
 };
 

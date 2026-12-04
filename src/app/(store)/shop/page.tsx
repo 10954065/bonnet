@@ -7,7 +7,7 @@ import type { RawSearchParams } from "@/lib/catalog/params";
 
 export const metadata: Metadata = {
   title: "Shop All",
-  description: "Satin bonnets, silk essentials, scrunchies and hair accessories — the full collection.",
+  description: "Every bonnet we make — classic satin, personalised with your name and oversized for braids and locs.",
   alternates: { canonical: "/shop" },
 };
 

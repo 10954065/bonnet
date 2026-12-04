@@ -25,6 +25,7 @@ import { HOMEPAGE_SECTION_KEYS, SECTION_KEYS } from "../src/lib/content/schemas"
 import { hashPassword } from "../src/lib/security/password";
 import { PrismaClient, type ProductBadge } from "../src/generated/prisma/client";
 
+import { retireAccessories } from "./retire-accessories";
 import { seedSampleStudios } from "./seed-studio";
 
 const connectionString = process.env.DATABASE_URL;
@@ -38,19 +39,15 @@ const seedSamples = process.env.SEED_SAMPLE_DATA !== "false";
 const categories = [
   { slug: "bonnets", name: "Bonnets", description: "Satin-lined bonnets for your night-time hair ritual.", sortOrder: 1 },
   { slug: "satin-bonnets", name: "Satin Bonnets", parent: "bonnets", description: "Classic satin bonnets in considered colours.", sortOrder: 2 },
-  { slug: "oversized-bonnets", name: "Oversized Bonnets", parent: "bonnets", description: "Generous bonnets with room for braids, locs and volume.", sortOrder: 3 },
-  { slug: "scrunchies", name: "Scrunchies", description: "Satin and silk scrunchies for everyday styling.", sortOrder: 4 },
-  { slug: "silk-pillowcases", name: "Silk Pillowcases", description: "Smooth pillowcases to complete your evening routine.", sortOrder: 5 },
-  { slug: "hair-accessories", name: "Hair Accessories", description: "Claws, clips and combs with a refined finish.", sortOrder: 6 },
-  { slug: "beauty-essentials", name: "Beauty Essentials", description: "Small comforts for your beauty routine.", sortOrder: 7 },
-  { slug: "gift-sets", name: "Gift Sets", description: "Thoughtful sets, ready to give.", sortOrder: 8 },
+  { slug: "personalised-bonnets", name: "Personalised Bonnets", parent: "bonnets", description: "Bonnets handmade with your name on them.", sortOrder: 3 },
+  { slug: "oversized-bonnets", name: "Oversized Bonnets", parent: "bonnets", description: "Generous bonnets with room for braids, locs and volume.", sortOrder: 4 },
 ] as const;
 
 const collections = [
   { slug: "satin-bonnets", name: "Satin Bonnets", tagline: "The night-time essential", image: media.collections.satinBonnets.src, sortOrder: 1 },
-  { slug: "hair-accessories", name: "Hair Accessories", tagline: "Finishing touches", image: media.collections.hairAccessories.src, sortOrder: 2 },
-  { slug: "silk-essentials", name: "Silk Essentials", tagline: "Softness, everywhere", image: media.collections.silkEssentials.src, sortOrder: 3 },
-  { slug: "beauty-rituals", name: "Beauty Rituals", tagline: "Moments for yourself", image: media.collections.beautyRituals.src, sortOrder: 4 },
+  { slug: "personalised-bonnets", name: "Personalised", tagline: "Made with your name", image: media.collections.personalisedBonnets.src, sortOrder: 2 },
+  { slug: "oversized-bonnets", name: "Oversized", tagline: "Room for braids & locs", image: media.collections.oversizedBonnets.src, sortOrder: 3 },
+  { slug: "bonnets-to-gift", name: "Bonnets to Gift", tagline: "Made for someone special", image: media.collections.bonnetsToGift.src, sortOrder: 4 },
 ] as const;
 
 // ─── Development sample products ─────────────────────────────────────────────
@@ -92,7 +89,6 @@ interface SampleProduct {
 const care = {
   satin: "Hand wash cold with a gentle detergent. Do not wring. Dry flat away from direct sunlight. Cool iron on the reverse if needed.",
   silk: "Hand wash cold or use a delicate cycle in a mesh bag. Dry flat in the shade. Iron on the reverse at a low setting.",
-  metal: "Wipe clean with a soft dry cloth. Keep away from perfume and water to preserve the finish.",
 };
 
 const COLORS = {
@@ -117,11 +113,12 @@ const sampleProducts: SampleProduct[] = [
     slug: "personalised-name-bonnet",
     name: "Personalised Name Bonnet",
     sku: "MHM-BON-NAME",
-    category: "satin-bonnets",
-    collections: ["satin-bonnets"],
+    category: "personalised-bonnets",
+    collections: ["personalised-bonnets", "bonnets-to-gift"],
     price: 190,
     badge: "NEW_ARRIVAL",
     isFeatured: true,
+    isBestseller: true,
     isPersonalizable: true,
     personalizationFee: 35,
     shortDescription: "Our ruffled satin bonnet, handmade with your name on the band.",
@@ -150,7 +147,7 @@ const sampleProducts: SampleProduct[] = [
     name: "Luxury Satin Bonnet",
     sku: "MHM-BON-001",
     category: "satin-bonnets",
-    collections: ["satin-bonnets"],
+    collections: ["satin-bonnets", "personalised-bonnets", "bonnets-to-gift"],
     price: 180,
     badge: "BESTSELLER",
     isFeatured: true,
@@ -179,7 +176,7 @@ const sampleProducts: SampleProduct[] = [
     name: "Oversized Reversible Bonnet",
     sku: "MHM-BON-002",
     category: "oversized-bonnets",
-    collections: ["satin-bonnets"],
+    collections: ["oversized-bonnets"],
     price: 220,
     badge: "NEW_ARRIVAL",
     isFeatured: true,
@@ -206,10 +203,11 @@ const sampleProducts: SampleProduct[] = [
     name: "Silk Edge Sleep Bonnet",
     sku: "MHM-BON-003",
     category: "satin-bonnets",
-    collections: ["satin-bonnets", "silk-essentials"],
+    collections: ["satin-bonnets", "bonnets-to-gift"],
     price: 260,
     compareAtPrice: 300,
     badge: "SALE",
+    isBestseller: true,
     shortDescription: "A sleek bonnet edged in silk for an elevated finish.",
     description:
       "A streamlined sleep bonnet with a fine silk edge and a smooth satin body. Understated, elegant and made for every night of the week.",
@@ -225,209 +223,6 @@ const sampleProducts: SampleProduct[] = [
       { name: "Midnight", color: "Midnight", colorHex: COLORS.midnight, stock: 11 },
     ],
     daysAgo: 30,
-  },
-  {
-    slug: "satin-scrunchie-trio",
-    name: "Satin Scrunchie Trio",
-    sku: "MHM-SCR-001",
-    category: "scrunchies",
-    collections: ["hair-accessories"],
-    price: 95,
-    badge: "BESTSELLER",
-    isBestseller: true,
-    isFeatured: true,
-    shortDescription: "Three satin scrunchies in a coordinated palette.",
-    description:
-      "A trio of full, soft scrunchies in satin — easy to wear day to night, and lovely to keep on your wrist.",
-    details: "Set of three\nSatin finish\nCovered elastic",
-    careInstructions: care.satin,
-    tags: ["scrunchie", "satin", "set"],
-    images: [
-      { url: img.scrunchiesStill, alt: "Satin scrunchies styled with fresh fruit" },
-      { url: img.scrunchiesStillAlt, alt: "Satin scrunchies in rich tones" },
-    ],
-    variants: [
-      { name: "Neutrals", color: "Neutrals", colorHex: COLORS.champagne, stock: 40 },
-      { name: "Jewel Tones", color: "Jewel Tones", colorHex: COLORS.burgundy, stock: 22 },
-    ],
-    daysAgo: 45,
-  },
-  {
-    slug: "oversized-satin-scrunchie",
-    name: "Oversized Satin Scrunchie",
-    sku: "MHM-SCR-002",
-    category: "scrunchies",
-    collections: ["hair-accessories"],
-    price: 55,
-    isBestseller: true,
-    shortDescription: "A statement scrunchie with generous volume.",
-    description: "One oversized satin scrunchie for a soft, voluminous finish on ponytails and buns.",
-    details: "Oversized silhouette\nSatin finish\nCovered elastic",
-    careInstructions: care.satin,
-    tags: ["scrunchie", "satin"],
-    images: [
-      { url: img.scrunchiePair, alt: "A pair of scrunchies resting on a chair" },
-      { url: img.scrunchieTable, alt: "Scrunchie beside reading glasses on a table" },
-    ],
-    variants: [
-      { name: "Champagne", color: "Champagne", colorHex: COLORS.champagne, stock: 35 },
-      { name: "Mocha", color: "Mocha", colorHex: COLORS.mocha, stock: 18 },
-      { name: "Black", color: "Black", colorHex: COLORS.black, stock: 26 },
-    ],
-    daysAgo: 20,
-  },
-  {
-    slug: "mulberry-silk-pillowcase",
-    name: "Mulberry Silk Pillowcase",
-    sku: "MHM-PIL-001",
-    category: "silk-pillowcases",
-    collections: ["silk-essentials"],
-    price: 450,
-    badge: "LIMITED_EDITION",
-    isFeatured: true,
-    isBestseller: true,
-    shortDescription: "A smooth mulberry silk pillowcase with a hidden zip closure.",
-    description:
-      "Finished in mulberry silk with a concealed zip, this pillowcase brings a quiet sense of luxury to your bed — and pairs beautifully with your bonnet.",
-    details: "Mulberry silk\nConcealed zip closure\nStandard (50 × 75 cm) and Queen (50 × 90 cm)",
-    careInstructions: care.silk,
-    tags: ["silk", "pillowcase", "bedroom"],
-    images: [
-      { url: img.satinCream, alt: "Soft folds of ivory silk" },
-      { url: img.bedLinen, alt: "A bed dressed in pale linens" },
-    ],
-    variants: [
-      { name: "Ivory / Standard", color: "Ivory", colorHex: COLORS.ivory, size: "Standard", stock: 12 },
-      { name: "Ivory / Queen", color: "Ivory", colorHex: COLORS.ivory, size: "Queen", stock: 6, price: 520 },
-      { name: "Champagne / Standard", color: "Champagne", colorHex: COLORS.champagne, size: "Standard", stock: 9 },
-      { name: "Champagne / Queen", color: "Champagne", colorHex: COLORS.champagne, size: "Queen", stock: 2, price: 520 },
-    ],
-    daysAgo: 50,
-  },
-  {
-    slug: "satin-pillowcase-duo",
-    name: "Satin Pillowcase Duo",
-    sku: "MHM-PIL-002",
-    category: "silk-pillowcases",
-    collections: ["silk-essentials"],
-    price: 280,
-    shortDescription: "Two satin pillowcases with an envelope closure.",
-    description: "A pair of smooth satin pillowcases — an easy way to bring softness to your whole bed.",
-    details: "Set of two\nSatin weave\nEnvelope closure\nStandard size (50 × 75 cm)",
-    careInstructions: care.satin,
-    tags: ["satin", "pillowcase", "set"],
-    images: [
-      { url: img.silkWhite, alt: "Lustrous folds of white silk" },
-      { url: img.pillow, alt: "A pillow on a soft white throw" },
-    ],
-    variants: [
-      { name: "Ivory", color: "Ivory", colorHex: COLORS.ivory, stock: 16 },
-      { name: "Blush", color: "Blush", colorHex: COLORS.blush, stock: 7 },
-    ],
-    daysAgo: 12,
-  },
-  {
-    slug: "gilded-hair-claw",
-    name: "Gilded Hair Claw",
-    sku: "MHM-ACC-001",
-    category: "hair-accessories",
-    collections: ["hair-accessories"],
-    price: 120,
-    badge: "NEW_ARRIVAL",
-    isFeatured: true,
-    shortDescription: "A sculptural claw clip in a brushed gold finish.",
-    description: "A minimal, sculptural claw that holds with ease — from a quick twist to a polished updo.",
-    details: "Brushed gold-tone metal\nSprung hinge\nLength 9 cm",
-    careInstructions: care.metal,
-    tags: ["claw", "clip", "gold"],
-    images: [
-      { url: img.clawGold, alt: "Gold hair claw resting on natural linen" },
-      { url: img.clawGoldAlt, alt: "Gold hair claw on ivory" },
-    ],
-    variants: [{ name: "Gold", color: "Gold", colorHex: COLORS.gold, stock: 28 }],
-    daysAgo: 2,
-  },
-  {
-    slug: "ritual-comb-and-clip-set",
-    name: "Ritual Comb & Clip Set",
-    sku: "MHM-ACC-002",
-    category: "hair-accessories",
-    collections: ["hair-accessories", "beauty-rituals"],
-    price: 140,
-    shortDescription: "A wide-tooth comb with a pair of matching clips.",
-    description: "Everything you need for a gentle detangle and an easy style, presented together.",
-    details: "Wide-tooth comb\nTwo matching clips\nPresented in a cotton pouch",
-    careInstructions: "Rinse the comb in warm water and dry thoroughly. Wipe clips with a soft cloth.",
-    tags: ["comb", "clips", "set"],
-    images: [
-      { url: img.combClips, alt: "Wooden comb with decorative clips and scrunchies" },
-      { url: img.fabricWood, alt: "Ivory textile on a warm wooden table" },
-    ],
-    variants: [{ name: "Natural", color: "Natural", colorHex: "#B88E64", stock: 15 }],
-    daysAgo: 25,
-  },
-  {
-    slug: "silk-sleep-mask",
-    name: "Silk Sleep Mask",
-    sku: "MHM-ESS-001",
-    category: "beauty-essentials",
-    collections: ["beauty-rituals", "silk-essentials"],
-    price: 150,
-    isBestseller: true,
-    shortDescription: "A softly padded silk mask for darker, calmer evenings.",
-    description: "A lightly padded mask in silk with a comfortable, adjustable strap. A simple pleasure for rest and travel.",
-    details: "Silk front and back\nLight padding\nAdjustable strap",
-    careInstructions: care.silk,
-    tags: ["silk", "sleep", "mask"],
-    images: [
-      { url: img.eyeMask, alt: "Blush eye mask beside a cup of tea" },
-      { url: img.satinChampagne, alt: "Champagne satin fabric" },
-    ],
-    variants: [
-      { name: "Blush", color: "Blush", colorHex: COLORS.blush, stock: 20 },
-      { name: "Champagne", color: "Champagne", colorHex: COLORS.champagne, stock: 13 },
-      { name: "Black", color: "Black", colorHex: COLORS.black, stock: 4 },
-    ],
-    daysAgo: 35,
-  },
-  {
-    slug: "the-night-ritual-gift-set",
-    name: "The Night Ritual Gift Set",
-    sku: "MHM-GFT-001",
-    category: "gift-sets",
-    collections: ["beauty-rituals"],
-    price: 520,
-    compareAtPrice: 590,
-    badge: "LIMITED_EDITION",
-    isFeatured: true,
-    shortDescription: "Bonnet, sleep mask and scrunchie — boxed and ready to give.",
-    description:
-      "Our favourite evening pieces together in one keepsake box: a Luxury Satin Bonnet, a Silk Sleep Mask and an Oversized Satin Scrunchie.",
-    details: "Luxury Satin Bonnet (Champagne)\nSilk Sleep Mask (Champagne)\nOversized Satin Scrunchie (Champagne)\nKeepsake gift box",
-    careInstructions: care.satin,
-    tags: ["gift", "set"],
-    images: [
-      { url: img.satinChampagne, alt: "Flowing champagne satin" },
-      { url: img.beigeFolds, alt: "Soft beige fabric folds" },
-    ],
-    variants: [{ name: "Champagne", color: "Champagne", colorHex: COLORS.champagne, stock: 6 }],
-    daysAgo: 8,
-  },
-  {
-    slug: "satin-travel-pouch",
-    name: "Satin Travel Pouch",
-    sku: "MHM-ESS-002",
-    category: "beauty-essentials",
-    collections: ["beauty-rituals"],
-    price: 85,
-    shortDescription: "A satin-lined drawstring pouch for your bonnet on the go.",
-    description: "Keep your bonnet and accessories together when you travel, in a soft satin-lined pouch.",
-    details: "Satin lining\nDrawstring closure\n25 × 30 cm",
-    careInstructions: care.satin,
-    tags: ["travel", "pouch"],
-    images: [{ url: img.fabricWood, alt: "Ivory textile on a warm wooden table" }],
-    variants: [{ name: "Ivory", color: "Ivory", colorHex: COLORS.ivory, stock: 0 }],
-    daysAgo: 70,
   },
 ];
 
@@ -628,6 +423,10 @@ async function main() {
   console.info("• Homepage content ready.");
   await seedCatalogueStructure();
   console.info("• Categories and collections ready.");
+  const retired = await retireAccessories(prisma);
+  console.info(
+    `• Bonnets only: removed ${retired.deleted} and archived ${retired.archived} accessory product(s), ${retired.categories} old categor(ies), ${retired.collections} old collection(s), ${retired.extras} accessory extra(s); refreshed ${retired.content} content record(s).`,
+  );
   if (seedSamples) {
     await seedSampleProducts();
     console.info(`• ${sampleProducts.length} development sample products seeded (isSample = true).`);

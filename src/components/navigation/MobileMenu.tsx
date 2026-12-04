@@ -24,6 +24,7 @@ interface MobileMenuProps {
 }
 
 const primaryLinks = [
+  { label: "Home", href: "/" },
   { label: "Shop all", href: "/shop" },
   { label: "Personalise a bonnet", href: "/personalise" },
   { label: "New arrivals", href: "/shop/new-arrivals" },

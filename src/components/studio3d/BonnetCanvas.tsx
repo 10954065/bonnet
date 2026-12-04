@@ -1,8 +1,8 @@
 "use client";
 
 import { CameraControls, CameraControlsImpl, ContactShadows, Environment, Lightformer, PerformanceMonitor, useTexture } from "@react-three/drei";
-import { Canvas, useThree } from "@react-three/fiber";
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode, type RefObject } from "react";
 import * as THREE from "three";
 
 import type { BonnetGeometry, GeometryQuality, Vec3 } from "@/lib/customization/geometry";
@@ -19,6 +19,11 @@ export interface BonnetCanvasProps {
   report: (facts: Partial<ViewerReport>) => void;
   reducedMotion: boolean;
   label: string;
+  /**
+   * Homepage showcase: the bonnet turns slowly on its own and only a mouse drag moves it,
+   * so the wheel and touch keep scrolling the page. `paused` stops rendering while off screen.
+   */
+  showcase?: { paused: boolean };
 }
 
 interface Frame {
@@ -28,6 +33,56 @@ interface Frame {
 }
 
 const DEG = Math.PI / 180;
+/** Showcase sway: how far either side of the front it turns (radians) and how fast (radians of phase per second). */
+const SHOWCASE_SWAY = 0.5;
+const SHOWCASE_SWAY_SPEED = 0.38;
+/** Pause after someone lets go before the showcase starts turning again. */
+const SHOWCASE_RESUME_MS = 2500;
+
+/**
+ * Sways the camera gently either side of the front while `turning` is set, so
+ * the embroidered name stays in view. It picks up from wherever the camera is
+ * (after a drag, from the angle it was left at), so it never jumps.
+ */
+/**
+ * camera-controls sets `touch-action: none` on the element it listens to, which
+ * would stop phones scrolling past the showcase. Its touch actions are all off
+ * there, so hand touch back to the browser.
+ */
+function ScrollFriendly() {
+  const getState = useThree((state) => state.get);
+  useEffect(() => {
+    const release = () => {
+      const element = getState().events.connected as HTMLElement | undefined;
+      if (element) element.style.touchAction = "auto";
+    };
+    release();
+    const frame = requestAnimationFrame(release);
+    return () => cancelAnimationFrame(frame);
+  }, [getState]);
+  return null;
+}
+
+function swayFrom(azimuth: number): { centre: number; phase: number } {
+  const facing = Math.atan2(Math.sin(azimuth), Math.cos(azimuth));
+  if (Math.abs(facing) <= SHOWCASE_SWAY) return { centre: azimuth - facing, phase: Math.asin(facing / SHOWCASE_SWAY) };
+  return { centre: azimuth, phase: 0 };
+}
+
+function AutoTurn({ controls, turning }: { controls: RefObject<CameraControlsImpl | null>; turning: RefObject<boolean> }) {
+  const sway = useRef<{ centre: number; phase: number } | null>(null);
+  useFrame((_, delta) => {
+    const control = controls.current;
+    if (!control || !turning.current) {
+      sway.current = null;
+      return;
+    }
+    sway.current ??= swayFrom(control.azimuthAngle);
+    sway.current.phase += Math.min(delta, 0.05) * SHOWCASE_SWAY_SPEED;
+    void control.rotateTo(sway.current.centre + Math.sin(sway.current.phase) * SHOWCASE_SWAY, control.polarAngle, false);
+  });
+  return null;
+}
 
 /** Narrow (portrait) viewers need the camera further back so the whole bonnet fits across. */
 function aspectFit(aspect: number): number {
@@ -197,8 +252,10 @@ function spherical(centre: THREE.Vector3, distance: number, azimuth: number, ele
   return centre.clone().add(new THREE.Vector3(Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation), Math.cos(azimuth) * Math.cos(elevation)).multiplyScalar(distance));
 }
 
-export default function BonnetCanvas({ design, quality, apiRef, report, reducedMotion, label }: BonnetCanvasProps) {
+export default function BonnetCanvas({ design, quality, apiRef, report, reducedMotion, label, showcase }: BonnetCanvasProps) {
   const controls = useRef<CameraControlsImpl>(null);
+  const turning = useRef(Boolean(showcase) && !reducedMotion);
+  const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [frame, setFrame] = useState<Frame | null>(null);
   const [dpr, setDpr] = useState(quality === "high" ? 2 : 1.5);
   const [aspect, setAspect] = useState(1.3);
@@ -278,11 +335,41 @@ export default function BonnetCanvas({ design, quality, apiRef, report, reducedM
     });
   }, [frame, report]);
 
+  useEffect(
+    () => () => {
+      if (resumeTimer.current) clearTimeout(resumeTimer.current);
+    },
+    [],
+  );
+
+  const onControlStart = () => {
+    report({ view: "custom" });
+    if (!showcase) return;
+    if (resumeTimer.current) clearTimeout(resumeTimer.current);
+    turning.current = false;
+  };
+  const onControlEnd = () => {
+    if (!showcase || reducedMotion) return;
+    if (resumeTimer.current) clearTimeout(resumeTimer.current);
+    resumeTimer.current = setTimeout(() => {
+      turning.current = true;
+    }, SHOWCASE_RESUME_MS);
+  };
+
+  const { ACTION } = CameraControlsImpl;
+  const mouseButtons = showcase
+    ? { left: ACTION.ROTATE, middle: ACTION.NONE, right: ACTION.NONE, wheel: ACTION.NONE }
+    : { left: ACTION.ROTATE, middle: ACTION.DOLLY, right: ACTION.NONE, wheel: ACTION.DOLLY };
+  const touches = showcase
+    ? { one: ACTION.NONE, two: ACTION.NONE, three: ACTION.NONE }
+    : { one: ACTION.TOUCH_ROTATE, two: ACTION.TOUCH_DOLLY, three: ACTION.NONE };
+  const frameloop = showcase ? (showcase.paused ? "never" : "always") : "demand";
+
   return (
     <Canvas
       shadows
       dpr={dpr}
-      frameloop="demand"
+      frameloop={frameloop}
       camera={{ fov: 30, near: 0.5, far: 2000, position: [0, 12, 70] }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
@@ -320,11 +407,18 @@ export default function BonnetCanvas({ design, quality, apiRef, report, reducedM
         smoothTime={reducedMotion ? 0 : 0.35}
         dollySpeed={0.6}
         truckSpeed={0}
-        mouseButtons={{ left: CameraControlsImpl.ACTION.ROTATE, middle: CameraControlsImpl.ACTION.DOLLY, right: CameraControlsImpl.ACTION.NONE, wheel: CameraControlsImpl.ACTION.DOLLY }}
-        touches={{ one: CameraControlsImpl.ACTION.TOUCH_ROTATE, two: CameraControlsImpl.ACTION.TOUCH_DOLLY, three: CameraControlsImpl.ACTION.NONE }}
+        mouseButtons={mouseButtons}
+        touches={touches}
         onChange={reportCamera}
-        onStart={() => report({ view: "custom" })}
+        onStart={onControlStart}
+        onEnd={onControlEnd}
       />
+      {showcase ? (
+        <>
+          <AutoTurn controls={controls} turning={turning} />
+          <ScrollFriendly />
+        </>
+      ) : null}
     </Canvas>
   );
 }

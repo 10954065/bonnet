@@ -15,7 +15,7 @@ with the administrator account created during deployment
 3. **Settings → Delivery fees by region**: set the fee and delivery time for each region, and
    untick regions you don't deliver to. Under **Delivery, pickup & tax**, set the free-delivery
    threshold, pickup details and tax.
-4. **Products**: add your bonnets and accessories (see below), or edit the samples.
+4. **Products**: add your bonnets (see below), or edit the samples.
 5. **Homepage & pages**: replace the temporary photographs and adjust the copy.
 6. **Settings → Team**: give staff their own access (see below). Don't share your password.
 

@@ -202,6 +202,36 @@ test("without WebGL the studio shows the illustrated preview", async ({ page }) 
   await expect(page.getByTestId("bonnet-canvas")).toHaveCount(0);
 });
 
+test("the homepage shows a personalised bonnet in 3D", async ({ page }) => {
+  await page.goto("/");
+  const showcase = page.getByTestId("bonnet-showcase");
+  await showcase.scrollIntoViewIfNeeded();
+  await expect(showcase).toHaveAttribute("data-status", "ready", { timeout: 60_000 });
+  await expect(showcase).toHaveAttribute("data-embroidery", "true");
+  await expect(showcase.getByTestId("bonnet-canvas")).toBeVisible();
+  // It sways on its own, and never blocks scrolling the page on a phone.
+  const before = await showcase.getAttribute("data-azimuth-deg");
+  await expect.poll(() => showcase.getAttribute("data-azimuth-deg"), { timeout: 10_000 }).not.toBe(before);
+  const touchAction = await showcase.getByTestId("bonnet-canvas").evaluate((canvas) => getComputedStyle(canvas.parentElement!.parentElement!).touchAction);
+  expect(touchAction).toBe("auto");
+});
+
+test("without WebGL the homepage keeps the illustrated bonnet", async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      if (type.includes("webgl")) return null;
+      return (original as (...args: unknown[]) => unknown).call(this, type, ...rest);
+    } as typeof HTMLCanvasElement.prototype.getContext;
+  });
+  await page.goto("/");
+  const showcase = page.getByTestId("bonnet-showcase");
+  await showcase.scrollIntoViewIfNeeded();
+  await expect(showcase).toHaveAttribute("data-status", "unsupported");
+  await expect(showcase.locator("svg").first()).toBeVisible();
+  await expect(showcase.getByTestId("bonnet-canvas")).toHaveCount(0);
+});
+
 test("admin: model upload is validated, previewed in 3D, and load errors are handled", async ({ browser, isMobile }) => {
   test.skip(isMobile, "Admin set-up is checked on desktop.");
   const { context, page } = await signInAsAdmin(browser);

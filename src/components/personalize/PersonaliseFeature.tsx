@@ -4,11 +4,15 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 
 import { EASE_LUXE, Reveal } from "@/components/motion/Reveal";
+import { BonnetShowcase } from "@/components/studio3d/BonnetShowcase";
 import { ButtonLink } from "@/components/ui/Button";
 import type { SectionContent } from "@/lib/content/schemas";
+import { DEFAULT_CONSTRUCTION } from "@/lib/customization/construction";
+import { parseCamera, parseTextures, parseZones, type StudioCustomization } from "@/lib/customization/settings";
 import type { BandColourId, LetteringFontId, MotifId, ThreadColourId } from "@/lib/personalization/options";
 
 import { BonnetPreview } from "./BonnetPreview";
+import { toViewerDesign } from "./studio-design";
 
 /** Example looks the showcase cycles through (paired with the configured example names). */
 const LOOKS: { satinHex: string; font: LetteringFontId; thread: ThreadColourId; band: BandColourId; motif: MotifId }[] = [
@@ -20,9 +24,21 @@ const LOOKS: { satinHex: string; font: LetteringFontId; thread: ThreadColourId; 
   { satinHex: "#1B1716", font: "brush", thread: "silver", band: "match", motif: "flower" },
 ];
 
-const CYCLE_MS = 3400;
+const CYCLE_MS = 4200;
 
-export function PersonaliseFeature({ content }: { content: SectionContent<"personalise_feature"> }) {
+/** Used when no bonnet has a published 3D set-up yet: the standard reference bonnet. */
+const REFERENCE_STUDIO: StudioCustomization = {
+  construction: DEFAULT_CONSTRUCTION,
+  modelUrl: null,
+  modelBaseCircumferenceCm: null,
+  modelVerified: false,
+  zones: parseZones({}),
+  textures: parseTextures({}),
+  camera: parseCamera({}),
+  options: [],
+};
+
+export function PersonaliseFeature({ content, studio }: { content: SectionContent<"personalise_feature">; studio: StudioCustomization | null }) {
   const reduceMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
 
@@ -34,6 +50,27 @@ export function PersonaliseFeature({ content }: { content: SectionContent<"perso
 
   const look = LOOKS[index % LOOKS.length];
   const name = content.exampleNames[index % content.exampleNames.length];
+  const design = toViewerDesign(studio ?? REFERENCE_STUDIO, {
+    ...look,
+    name,
+    size: null,
+    lining: null,
+    pattern: null,
+  });
+  const illustration = (
+    <AnimatePresence initial={false}>
+      <motion.div
+        key={index}
+        className="absolute inset-0"
+        initial={{ opacity: 0, scale: 0.985 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 1.1, ease: EASE_LUXE }}
+      >
+        <BonnetPreview design={{ ...look, name }} label={`Example personalised bonnet reading ${name}`} />
+      </motion.div>
+    </AnimatePresence>
+  );
 
   return (
     <section aria-labelledby="personalise-heading" className="relative overflow-hidden bg-night text-cream">
@@ -63,21 +100,15 @@ export function PersonaliseFeature({ content }: { content: SectionContent<"perso
               aria-hidden="true"
               className="absolute inset-x-[8%] bottom-[6%] top-[10%] rounded-full bg-[radial-gradient(closest-side,rgba(237,227,213,0.22),transparent)] blur-2xl"
             />
-            <div className="relative aspect-[640/540]">
-              <AnimatePresence initial={false}>
-                <motion.div
-                  key={index}
-                  className="absolute inset-0"
-                  initial={{ opacity: 0, scale: 0.985 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 1.1, ease: EASE_LUXE }}
-                >
-                  <BonnetPreview design={{ ...look, name }} label={`Example personalised bonnet reading ${name}`} />
-                </motion.div>
-              </AnimatePresence>
-            </div>
-            <p className="mt-2 text-center text-xs tracking-[0.14em] text-cream/50 uppercase">Illustrated preview · handmade in Ghana</p>
+            <BonnetShowcase
+              design={design}
+              fallback={illustration}
+              label={`3D preview of a personalised satin bonnet embroidered with the name ${name}`}
+              className="aspect-[640/540]"
+            />
+            <p className="mt-2 text-center text-xs tracking-[0.14em] text-cream/50 uppercase">
+              Your bonnet, before we make it · handmade in Ghana
+            </p>
           </div>
         </div>
       </div>
