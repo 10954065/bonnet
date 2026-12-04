@@ -216,6 +216,21 @@ test("the homepage shows a personalised bonnet in 3D", async ({ page }) => {
   expect(touchAction).toBe("auto");
 });
 
+test("the homepage 3D bonnet is ready before it is scrolled to, and the old drawing never shows first", async ({ page }) => {
+  await page.goto("/");
+  const showcase = page.getByTestId("bonnet-showcase");
+  // While it loads there is only a quiet note, never the illustration.
+  await expect(showcase.locator("svg")).toHaveCount(0);
+  // It loads in the background while the visitor is still at the top of the page.
+  await expect(showcase).toHaveAttribute("data-status", "ready", { timeout: 60_000 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(showcase).not.toBeInViewport();
+  await showcase.scrollIntoViewIfNeeded();
+  await expect(showcase.getByTestId("bonnet-canvas")).toBeVisible();
+  await expect(showcase.getByTestId("showcase-loading")).toHaveCount(0);
+  await expect(showcase.locator("svg")).toHaveCount(0);
+});
+
 test("without WebGL the homepage keeps the illustrated bonnet", async ({ page }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;

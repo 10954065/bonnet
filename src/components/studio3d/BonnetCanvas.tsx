@@ -21,7 +21,7 @@ export interface BonnetCanvasProps {
   label: string;
   /**
    * Homepage showcase: the bonnet turns slowly on its own and only a mouse drag moves it,
-   * so the wheel and touch keep scrolling the page. `paused` stops rendering while off screen.
+   * so the wheel and touch keep scrolling the page. `paused` stops the sway and continuous rendering while off screen.
    */
   showcase?: { paused: boolean };
 }
@@ -69,10 +69,12 @@ function swayFrom(azimuth: number): { centre: number; phase: number } {
   return { centre: azimuth, phase: 0 };
 }
 
-function AutoTurn({ controls, turning }: { controls: RefObject<CameraControlsImpl | null>; turning: RefObject<boolean> }) {
+function AutoTurn({ controls, turning, paused }: { controls: RefObject<CameraControlsImpl | null>; turning: RefObject<boolean>; paused: boolean }) {
   const sway = useRef<{ centre: number; phase: number } | null>(null);
   useFrame((_, delta) => {
     const control = controls.current;
+    // Off screen the canvas only draws when something changes; turning would keep it drawing.
+    if (paused) return;
     if (!control || !turning.current) {
       sway.current = null;
       return;
@@ -363,7 +365,8 @@ export default function BonnetCanvas({ design, quality, apiRef, report, reducedM
   const touches = showcase
     ? { one: ACTION.NONE, two: ACTION.NONE, three: ACTION.NONE }
     : { one: ACTION.TOUCH_ROTATE, two: ACTION.TOUCH_DOLLY, three: ACTION.NONE };
-  const frameloop = showcase ? (showcase.paused ? "never" : "always") : "demand";
+  // Off screen the showcase still draws when its scene changes (so its first frame is ready before it is seen), then rests.
+  const frameloop = showcase && !showcase.paused ? "always" : "demand";
 
   return (
     <Canvas
@@ -415,7 +418,7 @@ export default function BonnetCanvas({ design, quality, apiRef, report, reducedM
       />
       {showcase ? (
         <>
-          <AutoTurn controls={controls} turning={turning} />
+          <AutoTurn controls={controls} turning={turning} paused={showcase.paused} />
           <ScrollFriendly />
         </>
       ) : null}
