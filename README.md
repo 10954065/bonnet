@@ -52,7 +52,7 @@ The first administrator is created from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWOR
 | `npm run dev` / `build` / `start` | Next.js development, production build, production server |
 | `npm run typecheck` / `lint` | TypeScript and ESLint |
 | `npm test` | Unit tests (Vitest) |
-| `npm run test:e2e` | End-to-end tests (Playwright) |
+| `npm run test:e2e` | End-to-end tests (Playwright, against a production build and a mock Paystack; run `npm run build` first and use a development database) |
 | `npm run db:migrate` / `db:deploy` | Create/apply migrations locally / apply in production |
 | `npm run db:seed` | Idempotent seed |
 | `npm run db:purge-samples` | Remove development sample products before launch |
@@ -66,4 +66,16 @@ imagery and does not depict the client's products.
 
 ## Documentation
 
-Further guides (deployment, admin setup, payments, image replacement) live in [`docs/`](docs/).
+| Guide | For |
+| --- | --- |
+| [Deployment](docs/DEPLOYMENT.md) | Vercel, database, environment variables, domain, launch checklist |
+| [Admin setup](docs/ADMIN-SETUP.md) | First steps in `/admin`, team roles, orders, the production queue, products |
+| [Payments](docs/PAYMENTS.md) | How Paystack payments are verified, test and live keys, refunds |
+| [Image replacement](docs/IMAGE-REPLACEMENT.md) | Replacing the temporary photographs, sizes and focal points |
+
+## Installable app & SEO
+
+The store can be installed to a phone's home screen (web manifest, generated icons, offline page).
+Its service worker only caches build assets and images. Pages, prices, the bag, checkout, accounts and admin always come from
+the network. `robots.txt` keeps private areas out of search engines, `sitemap.xml` lists every public page and
+product, and product, breadcrumb and organisation structured data is included.

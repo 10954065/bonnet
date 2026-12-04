@@ -50,6 +50,21 @@ export function organizationJsonLd(settings: {
   };
 }
 
+/** WebSite with a search action pointing at the shop search. */
+export function websiteJsonLd(storeName: string): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: storeName,
+    url: absoluteUrl("/"),
+    potentialAction: {
+      "@type": "SearchAction",
+      target: { "@type": "EntryPoint", urlTemplate: `${absoluteUrl("/shop")}?q={search_term_string}` },
+      "query-input": "required name=search_term_string",
+    },
+  };
+}
+
 export function productJsonLd(product: {
   name: string;
   slug: string;

@@ -10,8 +10,10 @@ import { Hero } from "@/components/hero/Hero";
 import { NewsletterSection } from "@/components/newsletter/NewsletterSection";
 import { PersonaliseFeature } from "@/components/personalize/PersonaliseFeature";
 import { ProductShowcase } from "@/components/products/ProductShowcase";
-import { getSections, type SectionMap } from "@/lib/content/queries";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { getSections, getStoreSettings, type SectionMap } from "@/lib/content/queries";
 import { HOMEPAGE_SECTION_KEYS, type SectionKey } from "@/lib/content/schemas";
+import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 
 function renderSection(key: SectionKey, sections: SectionMap): ReactNode {
   switch (key) {
@@ -41,7 +43,7 @@ function renderSection(key: SectionKey, sections: SectionMap): ReactNode {
 }
 
 export default async function HomePage() {
-  const sections = await getSections();
+  const [sections, settings] = await Promise.all([getSections(), getStoreSettings()]);
 
   // The hero always leads (the header overlays it); remaining sections follow the admin-defined order.
   const ordered = HOMEPAGE_SECTION_KEYS.filter((key) => key !== "hero" && sections[key].isEnabled).sort(
@@ -50,6 +52,17 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd
+        data={organizationJsonLd({
+          storeName: settings.storeName,
+          description: settings.description,
+          logoUrl: settings.logoUrl,
+          contactEmail: settings.contactEmail,
+          contactPhone: settings.contactPhone,
+          socials: [settings.instagramUrl, settings.tiktokUrl, settings.facebookUrl],
+        })}
+      />
+      <JsonLd data={websiteJsonLd(settings.storeName)} />
       {sections.hero.isEnabled ? renderSection("hero", sections) : <div aria-hidden="true" className="-mt-16 h-16 bg-night lg:-mt-[76px] lg:h-[76px]" />}
       {ordered.map((key) => renderSection(key, sections))}
     </>
