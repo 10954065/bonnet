@@ -75,6 +75,17 @@ test("search engines and installers get what they need", async ({ request }) => 
   expect((await request.get("/icons/icon-512.png")).headers()["content-type"]).toBe("image/png");
 });
 
+test("the logo is the browser tab and home screen icon", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute("href", /\/icon\.svg/);
+  await expect(page.locator('link[rel="icon"][href*="favicon.ico"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
+  const svg = await request.get("/icon.svg");
+  expect(svg.headers()["content-type"]).toContain("image/svg+xml");
+  expect(await svg.text()).toContain("<title>Mandy Hand Made</title>");
+  expect((await request.get("/favicon.ico")).ok()).toBe(true);
+});
+
 test("the installed app shows a friendly page when offline", async ({ page, context }) => {
   await page.goto("/");
   // The service worker registers after load and caches the offline page on install.

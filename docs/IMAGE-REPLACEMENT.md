@@ -15,7 +15,11 @@ Where each temporary image comes from is recorded (with photographer credits) in
 | Product photos | **Admin → Products** → the product → Images |
 | Category and collection images | **Admin → Categories & collections** |
 | Logo | **Admin → Settings → Brand** |
-| App icon / home-screen icon | Drawn in code from the brand colours ([`src/lib/pwa/icon-art.tsx`](../src/lib/pwa/icon-art.tsx)) |
+| Browser-tab icon (favicon), app icon, home-screen icon | The logo mark: an italic “M” wearing a satin bonnet, drawn in code in [`src/lib/brand/logo.ts`](../src/lib/brand/logo.ts). After changing it, run `npm run brand:icons` to redraw `src/app/icon.svg`, `src/app/favicon.ico` and the files in `public/brand/`; the app icons update by themselves. |
+
+**Brand files.** `public/brand/` holds the mark for use elsewhere: `mandy-hand-made-mark.svg` (for light
+backgrounds, e.g. labels and stickers), `mandy-hand-made-icon.svg` (the dark square), and
+`mandy-hand-made-icon-1024.png` (a profile picture for Instagram, WhatsApp Business and similar).
 
 ## Recommended sizes
 

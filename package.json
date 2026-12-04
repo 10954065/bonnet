@@ -19,7 +19,8 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "db:purge-samples": "tsx prisma/purge-samples.ts",
-    "3d:export": "tsx scripts/3d/export-reference-bonnet.ts"
+    "3d:export": "tsx scripts/3d/export-reference-bonnet.ts",
+    "brand:icons": "tsx scripts/brand/build-icons.tsx"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

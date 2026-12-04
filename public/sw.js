@@ -7,7 +7,7 @@
  *  - Only hashed build assets, optimised images and app icons are cached.
  *  - Checkout, account, admin, API and payment routes are never touched.
  */
-const VERSION = "mhm-v1";
+const VERSION = "mhm-v2";
 const STATIC_CACHE = `${VERSION}-static`;
 const IMAGE_CACHE = `${VERSION}-images`;
 const OFFLINE_URL = "/offline";

@@ -28,6 +28,7 @@ export const brand = {
     espresso: "#261C18",
     taupe: "#8A786A",
     gold: "#B89B72",
+    goldDeep: "#8C6F48",
     night: "#211916",
     cream: "#F8F4ED",
     line: "#E7DED3",
