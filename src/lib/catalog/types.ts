@@ -1,3 +1,4 @@
+import type { StudioCustomization } from "@/lib/customization/settings";
 import type { ProductBadge } from "@/generated/prisma/enums";
 
 /** Serializable shapes returned by catalogue queries (safe for `use cache` and client props). */
@@ -67,7 +68,8 @@ export interface ProductDetailData {
   seoDescription: string | null;
   updatedAt: string;
   /** Present when the piece can be personalised in the studio. */
-  personalization: { feePesewas: number } | null;
+  /** hasStudio: the bonnet has a published 3D customisation studio. */
+  personalization: { feePesewas: number; hasStudio: boolean } | null;
 }
 
 export interface NavCategory {
@@ -137,6 +139,8 @@ export interface ProductListResult {
 /** A bonnet offered in the personalisation studio. Prices in pesewas; fee is added per piece. */
 export interface PersonalizableProduct {
   id: string;
+  /** The published 3D studio for this bonnet; null shows the illustrated preview instead. */
+  studio: StudioCustomization | null;
   slug: string;
   name: string;
   shortDescription: string | null;

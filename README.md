@@ -24,11 +24,15 @@ and [`src/config/media.ts`](src/config/media.ts), and runtime-editable from `/ad
 
 ## Highlights
 
-- **Personalisation studio** (`/personalise`): customers type a name, pick the lettering, lettering colour,
-  satin, band and a motif, and see a live illustrated preview before adding it to the bag. Choices are
-  re-validated on the server, the fee comes from the product, and the design is snapshotted onto the order
-  (and shown in emails) so it can be made exactly as ordered. Options live in
-  [`src/lib/personalization/options.ts`](src/lib/personalization/options.ts).
+- **3D customisation studio** (`/personalise`): each bonnet is shown in 3D (three.js / React Three Fiber),
+  built from its own construction (banded or ruffle edge, real gathered folds) or from an uploaded `.glb`
+  model. Customers turn and zoom it, choose the size, satin, pattern, lining, an embroidered name, a motif
+  and extras, and see a live price.
+  - Every choice is re-validated and re-priced on the server.
+  - Each order line stores a full design snapshot with an ID such as `CFG-7K2M9-QXA4D`, which staff can
+    open in 3D.
+  - Without WebGL, the studio falls back to an illustrated preview.
+  - Set-up is per product in the admin. See [docs/3D-MODELS.md](docs/3D-MODELS.md).
 - **Guest-first shopping**: no account is needed to order, track an order or keep a wishlist.
 - **Server-authoritative checkout** with Paystack, stock reservation and idempotent payment confirmation.
 
@@ -56,6 +60,7 @@ The first administrator is created from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWOR
 | `npm run db:migrate` / `db:deploy` | Create/apply migrations locally / apply in production |
 | `npm run db:seed` | Idempotent seed |
 | `npm run db:purge-samples` | Remove development sample products before launch |
+| `npm run 3d:export` | Export a bonnet's reference model as a GLB for Blender (see [docs/3D-MODELS.md](docs/3D-MODELS.md)) |
 
 ## Sample data
 
@@ -72,6 +77,7 @@ imagery and does not depict the client's products.
 | [Admin setup](docs/ADMIN-SETUP.md) | First steps in `/admin`, team roles, orders, the production queue, products |
 | [Payments](docs/PAYMENTS.md) | How Paystack payments are verified, test and live keys, refunds |
 | [Image replacement](docs/IMAGE-REPLACEMENT.md) | Replacing the temporary photographs, sizes and focal points |
+| [3D studio & models](docs/3D-MODELS.md) | Setting up each bonnet's 3D studio, sizes and prices, and the Blender model workflow |
 
 ## Installable app & SEO
 

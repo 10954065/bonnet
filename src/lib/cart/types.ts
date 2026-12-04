@@ -2,7 +2,7 @@
 
 import type { Personalization } from "@/lib/personalization/options";
 
-export type LineIssue = "unavailable" | "out-of-stock" | "insufficient-stock";
+export type LineIssue = "unavailable" | "out-of-stock" | "insufficient-stock" | "options-changed";
 
 export interface CartLineView {
   id: string;
@@ -14,6 +14,8 @@ export interface CartLineView {
   /** Studio choices when the piece is personalised; null for standard items. */
   personalization: Personalization | null;
   personalizationFeePesewas: number;
+  /** 3D studio choices (size, lining, pattern, extras) and the design's ID; null when there are none. */
+  configuration: { id: string; rows: { label: string; value: string }[] } | null;
   color: string | null;
   colorHex: string | null;
   size: string | null;
@@ -62,4 +64,5 @@ export const LINE_ISSUE_MESSAGES: Record<LineIssue, string> = {
   unavailable: "No longer available",
   "out-of-stock": "Sold out",
   "insufficient-stock": "Only a few left — please reduce the quantity",
+  "options-changed": "An option you chose has changed — please re-create this design",
 };

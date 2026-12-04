@@ -8,7 +8,10 @@ import { storeConfig } from "@/config/store";
 import { Prisma } from "@/generated/prisma/client";
 import { requireStaff } from "@/lib/auth/guards";
 import { db } from "@/lib/db";
-import { describePersonalization, parseStoredPersonalization, storedSatinHex } from "@/lib/personalization/options";
+import { OrderDesign3D } from "@/components/studio3d/OrderDesign3D";
+import { parseStoredConfiguration } from "@/lib/customization/configuration";
+import { describeOrderedDesign } from "@/lib/customization/describe";
+import { parseStoredPersonalization, storedSatinHex } from "@/lib/personalization/options";
 import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Production" };
@@ -46,7 +49,9 @@ async function Queue() {
     <ul className="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
       {items.map((item) => {
         const personalization = parseStoredPersonalization(item.personalization);
-        if (!personalization) return null;
+        const design = describeOrderedDesign(item.personalization);
+        const configuration = parseStoredConfiguration(item.personalization);
+        if (!personalization || !design) return null;
         const since = item.order.paidAt ?? item.order.createdAt;
         const days = Math.floor((now - since.getTime()) / DAY_MS);
         return (
@@ -66,15 +71,21 @@ async function Queue() {
                 {item.productName} · {item.variantName}
               </p>
               <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
-                {describePersonalization(personalization)
+                {design.rows
                   .filter((row) => row.label !== "Name")
-                  .map((row) => (
-                    <div key={row.label} className="flex flex-col">
+                  .map((row, index) => (
+                    <div key={`${row.label}-${index}`} className="flex flex-col">
                       <dt className="text-muted">{row.label}</dt>
                       <dd>{row.value}</dd>
                     </div>
                   ))}
               </dl>
+              {configuration ? (
+                <div className="mt-4 space-y-2">
+                  <p className="font-mono text-[0.7rem] text-muted">{configuration.id}</p>
+                  <OrderDesign3D personalization={personalization} configuration={configuration} satinHex={storedSatinHex(item.personalization)} />
+                </div>
+              ) : null}
               <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4 text-xs">
                 <Link href={`/admin/orders/${item.order.orderNumber}`} className="font-medium hover:text-gold-deep">
                   {item.order.orderNumber} · {item.order.firstName}

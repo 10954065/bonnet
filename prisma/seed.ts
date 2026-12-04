@@ -25,6 +25,8 @@ import { HOMEPAGE_SECTION_KEYS, SECTION_KEYS } from "../src/lib/content/schemas"
 import { hashPassword } from "../src/lib/security/password";
 import { PrismaClient, type ProductBadge } from "../src/generated/prisma/client";
 
+import { seedSampleStudios } from "./seed-studio";
+
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) throw new Error("DATABASE_URL is not set");
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
@@ -629,6 +631,8 @@ async function main() {
   if (seedSamples) {
     await seedSampleProducts();
     console.info(`• ${sampleProducts.length} development sample products seeded (isSample = true).`);
+    const studios = await seedSampleStudios(prisma);
+    console.info(`• ${studios} sample 3D studio set-up(s) created (existing ones left untouched).`);
   } else {
     console.info("• Skipping sample products (SEED_SAMPLE_DATA=false).");
   }

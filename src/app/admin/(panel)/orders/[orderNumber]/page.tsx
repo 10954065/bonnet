@@ -9,7 +9,10 @@ import { BonnetPreview } from "@/components/personalize/BonnetPreview";
 import { requireStaff } from "@/lib/auth/guards";
 import { db } from "@/lib/db";
 import { formatMoney, toPesewas } from "@/lib/money";
-import { describePersonalization, parseStoredPersonalization, storedSatinHex } from "@/lib/personalization/options";
+import { OrderDesign3D } from "@/components/studio3d/OrderDesign3D";
+import { parseStoredConfiguration } from "@/lib/customization/configuration";
+import { describeOrderedDesign } from "@/lib/customization/describe";
+import { parseStoredPersonalization, storedSatinHex } from "@/lib/personalization/options";
 import { enumLabel, formatDateTime, whatsappLink } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Order" };
@@ -64,11 +67,16 @@ async function OrderDetail({ params }: { params: Promise<{ orderNumber: string }
             <ul className="divide-y divide-line">
               {order.items.map((item) => {
                 const personalization = parseStoredPersonalization(item.personalization);
+                const design = describeOrderedDesign(item.personalization);
+                const configuration = parseStoredConfiguration(item.personalization);
                 return (
                   <li key={item.id} className="flex flex-col gap-4 py-5 first:pt-0 last:pb-0 sm:flex-row">
                     {personalization ? (
-                      <div className="w-full shrink-0 border border-line bg-[radial-gradient(ellipse_at_50%_40%,#fffdf9,#ece3d6)] p-2 sm:w-56">
-                        <BonnetPreview design={{ satinHex: storedSatinHex(item.personalization), ...personalization }} label={`Design for ${personalization.name}`} />
+                      <div className="w-full shrink-0 space-y-2 sm:w-56">
+                        <div className="border border-line bg-[radial-gradient(ellipse_at_50%_40%,#fffdf9,#ece3d6)] p-2">
+                          <BonnetPreview design={{ satinHex: storedSatinHex(item.personalization), ...personalization }} label={`Design for ${personalization.name}`} />
+                        </div>
+                        {configuration ? <OrderDesign3D personalization={personalization} configuration={configuration} satinHex={storedSatinHex(item.personalization)} /> : null}
                       </div>
                     ) : null}
                     <div className="min-w-0 flex-1">
@@ -81,10 +89,16 @@ async function OrderDetail({ params }: { params: Promise<{ orderNumber: string }
                         </div>
                         <p className="text-sm tabular-nums">{money(item.lineTotal)}</p>
                       </div>
-                      {personalization ? (
-                        <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 border-l-2 border-gold pl-4 text-sm">
-                          {describePersonalization(personalization).map((row) => (
-                            <div key={row.label}>
+                      {design ? (
+                        <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 border-l-2 border-gold pl-4 text-sm" data-testid="order-design">
+                          {design.configurationId ? (
+                            <div className="col-span-2">
+                              <dt className="text-[0.66rem] uppercase tracking-[0.14em] text-muted">Design ID</dt>
+                              <dd className="font-mono text-sm">{design.configurationId}</dd>
+                            </div>
+                          ) : null}
+                          {design.rows.map((row, index) => (
+                            <div key={`${row.label}-${index}`}>
                               <dt className="text-[0.66rem] uppercase tracking-[0.14em] text-muted">{row.label}</dt>
                               <dd className={row.label === "Name" ? "font-serif text-2xl" : ""}>{row.value}</dd>
                             </div>

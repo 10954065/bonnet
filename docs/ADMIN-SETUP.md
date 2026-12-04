@@ -51,6 +51,21 @@ oldest first. Each card shows a picture of the design with the name, lettering, 
 band and motif, so the maker can work straight from the screen. Orders waiting 3 days or more
 are highlighted. A piece leaves the queue when its order is marked shipped.
 
+Pieces designed in the 3D studio also show their design ID (for example `CFG-7K2M9-QXA4D`): size,
+pattern, lining and extras, plus a **View in 3D** button. The button opens the bonnet exactly as it was
+ordered, built from the order's own snapshot, so later product changes don't alter it.
+
+## 3D studio set-up
+
+Each bonnet's 3D studio is set up in **Products → (bonnet) → 3D studio set-up →**. It covers how the
+bonnet is built (banded or ruffle edge, crown shape, gathers), an optional `.glb` model made from the real
+bonnet, and the sizes, patterns, linings and extras customers can choose, with their prices. A live 3D
+preview updates as you edit. Nothing is shown to customers until you choose **Published** and save.
+
+Before launch, replace the sample size measurements with your own. Then either upload a model made from
+the real bonnet or tick *“I've checked this model against the real bonnet”*. See
+[3D-MODELS.md](3D-MODELS.md) for the full guide and the Blender workflow.
+
 ## Products
 
 - **Products → New product**: name, description, price, category and collections.

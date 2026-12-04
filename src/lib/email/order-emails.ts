@@ -4,7 +4,7 @@ import { getStoreSettings } from "@/lib/content/queries";
 import { db } from "@/lib/db";
 import { siteUrl } from "@/lib/env";
 import { formatMoney, toPesewas } from "@/lib/money";
-import { describePersonalization, parseStoredPersonalization } from "@/lib/personalization/options";
+import { describeOrderedDesign } from "@/lib/customization/describe";
 import { enumLabel } from "@/lib/utils";
 
 import { adminNotificationAddress, sendEmail } from "./send";
@@ -18,11 +18,9 @@ type LoadedOrder = NonNullable<Awaited<ReturnType<typeof loadOrder>>>;
 
 /** "Name: Ama · Lettering: Signature …" for personalised pieces, escaped for HTML. */
 function personalizationLine(value: unknown): string {
-  const personalization = parseStoredPersonalization(value);
-  if (!personalization) return "";
-  const text = describePersonalization(personalization)
-    .map((row) => `${row.label}: ${row.value}`)
-    .join(" · ");
+  const design = describeOrderedDesign(value);
+  if (!design) return "";
+  const text = [...design.rows.map((row) => `${row.label}: ${row.value}`), ...(design.configurationId ? [`Design ${design.configurationId}`] : [])].join(" · ");
   return `<br><span style="font-size:12px;color:#261C18;">${escapeHtml(text)}</span>`;
 }
 

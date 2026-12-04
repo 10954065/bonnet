@@ -78,6 +78,7 @@ export function OptionTile({
   onSelect,
   children,
   className,
+  disabled,
 }: {
   name: string;
   value: string;
@@ -86,6 +87,7 @@ export function OptionTile({
   onSelect: (value: string) => void;
   children: ReactNode;
   className?: string;
+  disabled?: boolean;
 }) {
   return (
     <label
@@ -93,10 +95,11 @@ export function OptionTile({
         "group relative flex cursor-pointer flex-col items-center justify-center border bg-ivory px-3 py-4 text-center transition-all duration-300",
         "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-espresso",
         checked ? "border-espresso bg-cream shadow-[0_10px_30px_-18px_rgba(38,28,24,0.45)]" : "border-line hover:border-espresso/40",
+        disabled && "cursor-not-allowed opacity-50 hover:border-line",
         className,
       )}
     >
-      <input type="radio" name={name} value={value} checked={checked} onChange={() => onSelect(value)} className="sr-only" aria-label={label} />
+      <input type="radio" name={name} value={value} checked={checked} disabled={disabled} onChange={() => onSelect(value)} className="sr-only" aria-label={label} />
       {children}
       {checked ? <span aria-hidden="true" className="absolute right-2 top-2 size-1.5 rounded-full bg-gold" /> : null}
     </label>

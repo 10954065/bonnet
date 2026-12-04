@@ -109,6 +109,8 @@ Supabase both offer this; check how many days are kept on your plan.
 - [ ] Real contact email, phone and WhatsApp number saved in **Admin → Settings**
 - [ ] Sample products removed or hidden (`npm run db:purge-samples` against production if you seeded them)
 - [ ] Temporary Unsplash images replaced — see [IMAGE-REPLACEMENT.md](IMAGE-REPLACEMENT.md)
+- [ ] Each bonnet's **3D studio set-up** has your real size measurements and prices, and either a model made
+  from the real bonnet or the “checked against the real bonnet” box ticked — see [3D-MODELS.md](3D-MODELS.md)
 - [ ] Paystack switched to **live** keys and the live webhook URL saved
 - [ ] Database backups enabled
 

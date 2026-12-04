@@ -26,8 +26,11 @@ async function EditProduct({ params }: { params: Promise<{ id: string }> }) {
         eyebrow="Catalogue"
         title={product.name}
         actions={
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <StatusBadge status={product.status} />
+            <Link href={`/admin/products/${product.id}/customization`} className="text-sm text-espresso underline-offset-4 hover:underline" data-testid="studio-setup-link">
+              3D studio set-up →
+            </Link>
             {product.status === "ACTIVE" ? (
               <Link href={`/products/${product.slug}`} target="_blank" className="text-sm text-muted underline-offset-4 hover:text-espresso hover:underline">
                 View in shop ↗

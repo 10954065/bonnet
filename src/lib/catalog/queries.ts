@@ -8,6 +8,7 @@ import { TAGS } from "@/lib/cache-tags";
 import { db } from "@/lib/db";
 import { showSampleData } from "@/lib/env";
 import { toPesewas } from "@/lib/money";
+import { customizationSelect, publishedCustomization } from "@/lib/customization/server";
 import { personalizationFeePesewas } from "@/lib/personalization/pricing";
 
 import type {
@@ -349,6 +350,7 @@ export async function getProductBySlug(slug: string): Promise<ProductDetailData 
       collections: { where: { isActive: true }, select: { name: true, slug: true } },
       images: { orderBy: { sortOrder: "asc" } },
       variants: { where: { isActive: true }, orderBy: { sortOrder: "asc" } },
+      customization: { select: { status: true } },
     },
   });
   if (!row) return null;
@@ -403,7 +405,9 @@ export async function getProductBySlug(slug: string): Promise<ProductDetailData 
     seoTitle: row.seoTitle,
     seoDescription: row.seoDescription,
     updatedAt: row.updatedAt.toISOString(),
-    personalization: row.isPersonalizable ? { feePesewas: personalizationFeePesewas(row) } : null,
+    personalization: row.isPersonalizable
+      ? { feePesewas: personalizationFeePesewas(row), hasStudio: row.customization?.status === "PUBLISHED" }
+      : null,
   };
 }
 
@@ -487,11 +491,13 @@ export async function getPersonalizableProducts(): Promise<PersonalizableProduct
     include: {
       images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true } },
       variants: { where: { isActive: true }, orderBy: { sortOrder: "asc" } },
+      customization: { select: customizationSelect },
     },
   });
 
   return rows.map((row) => ({
     id: row.id,
+    studio: publishedCustomization(row.customization),
     slug: row.slug,
     name: row.name,
     shortDescription: row.shortDescription,

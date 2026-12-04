@@ -7,6 +7,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { storeConfig } from "@/config/store";
 import { getPersonalizableProducts } from "@/lib/catalog/queries";
 import { getStoreSettings } from "@/lib/content/queries";
+import { optionCodeSchema } from "@/lib/customization/options";
 import {
   BAND_COLOURS,
   LETTERING_FONTS,
@@ -20,11 +21,17 @@ import { whatsappLink } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "Personalise your bonnet",
   description:
-    "Design a handmade satin bonnet with your name. Choose the satin, lettering, colours and a little motif, and preview it live before you order.",
+    "Design a handmade satin bonnet in 3D: choose the size, satin, pattern, lining and your embroidered name, turn it to see every side, and order as a guest.",
   alternates: { canonical: "/personalise" },
 };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+/** An option code from a shared link, or undefined. Whether it is offered is checked by the studio. */
+function code(value: unknown): string | undefined {
+  const parsed = optionCodeSchema.safeParse(value);
+  return parsed.success ? parsed.data : undefined;
+}
 
 function pick<T extends string>(value: unknown, allowed: readonly { id: T }[]): T | undefined {
   return typeof value === "string" ? allowed.find((entry) => entry.id === value)?.id : undefined;
@@ -41,6 +48,17 @@ function initialFrom(params: Awaited<SearchParams>): StudioInitialState {
     thread: pick(params.thread, THREAD_COLOURS),
     band: pick(params.band, BAND_COLOURS),
     motif: pick(params.motif, MOTIFS),
+    size: code(params.size),
+    lining: code(params.lining),
+    pattern: code(params.pattern),
+    extras:
+      typeof params.extras === "string"
+        ? params.extras
+            .split(",")
+            .slice(0, 8)
+            .map(code)
+            .filter((entry): entry is string => Boolean(entry))
+        : undefined,
   };
 }
 

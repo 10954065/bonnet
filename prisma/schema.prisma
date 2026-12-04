@@ -226,6 +226,8 @@ model Product {
   images        ProductImage[]
   orderItems    OrderItem[]
   wishlistItems WishlistItem[]
+  /// 3D customisation studio set-up (one per product).
+  customization ProductCustomization?
 
   @@index([status, createdAt])
   @@index([categoryId])
@@ -617,4 +619,73 @@ model AdminActivityLog {
 
   @@index([createdAt])
   @@index([entityType, entityId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 3D customisation studio
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum CustomizationStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum CustomizationOptionKind {
+  SIZE
+  LINING
+  PATTERN
+  EXTRA
+}
+
+/// Per-product 3D studio set-up. Satin colours are the product's variants (they carry stock);
+/// everything else the customer can choose is a CustomizationOption.
+model ProductCustomization {
+  id                       String              @id @default(cuid())
+  productId                String              @unique
+  product                  Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
+  status                   CustomizationStatus @default(DRAFT)
+  /// Parameters of the reference model built in the browser (validated by src/lib/customization/construction.ts).
+  construction             Json
+  /// Uploaded GLB that replaces the reference model.
+  modelUrl                 String?
+  /// Head circumference (cm) the uploaded GLB was modelled at; used to fit sizes that have no model of their own.
+  modelBaseCircumferenceCm Decimal?            @db.Decimal(5, 1)
+  /// Ticked by the admin once the model has been checked against the real bonnet.
+  modelVerified            Boolean             @default(false)
+  /// Mesh / material names that make up each material zone of an uploaded GLB.
+  materialZones            Json                @default("{}")
+  /// Optional fabric maps (normal, roughness, ambient occlusion) and their tile size.
+  textures                 Json                @default("{}")
+  /// Default camera view.
+  camera                   Json                @default("{}")
+  publishedAt              DateTime?
+  createdAt                DateTime            @default(now())
+  updatedAt                DateTime            @updatedAt
+
+  options CustomizationOption[]
+}
+
+model CustomizationOption {
+  id              String                  @id @default(cuid())
+  customizationId String
+  customization   ProductCustomization    @relation(fields: [customizationId], references: [id], onDelete: Cascade)
+  kind            CustomizationOptionKind
+  /// Stable code stored on carts and orders. Never reuse a code for something different.
+  code            String
+  label           String
+  description     String?
+  /// Added to the unit price (GH₵). Never negative (database CHECK constraint).
+  priceDelta      Decimal                 @default(0) @db.Decimal(12, 2)
+  /// Lining colour, or the ink colour of a generated pattern.
+  hex             String?
+  /// Kind-specific details (size measurements, pattern style, model URL) — see src/lib/customization/options.ts.
+  data            Json                    @default("{}")
+  /// False when it can't be made right now (shown as sold out).
+  isAvailable     Boolean                 @default(true)
+  sortOrder       Int                     @default(0)
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+
+  @@unique([customizationId, kind, code])
+  @@index([customizationId, kind, sortOrder])
 }

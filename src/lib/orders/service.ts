@@ -14,6 +14,7 @@ import { showSampleData } from "@/lib/env";
 import { describeError, logger } from "@/lib/logger";
 import { toDecimalString, toPesewas } from "@/lib/money";
 import { computeTotals, type Totals } from "@/lib/pricing";
+import { orderConfiguration, resolveLineOptions } from "@/lib/customization/server";
 import { parseStoredPersonalization } from "@/lib/personalization/options";
 import { linePricing } from "@/lib/personalization/pricing";
 import { generateOrderNumber, generateToken, hashToken } from "@/lib/security/tokens";
@@ -118,8 +119,30 @@ export async function createOrderFromCart(
         if (item.quantity > storeConfig.cart.maxQuantityPerLine) throw new CheckoutError("Please reduce the quantity of an item.");
         const personalization = parseStoredPersonalization(item.personalization);
         if (item.personalizationKey && !personalization) throw new CheckoutError(`Please re-create the personalisation for ${product.name}.`);
-        const pricing = linePricing(product, variant, personalization !== null);
-        return { item, variant, product, personalization, feePesewas: pricing.feePesewas, unitPricePesewas: pricing.unitPesewas, quantity: item.quantity };
+        // Studio options are re-checked and re-priced here, inside the order transaction.
+        const options = resolveLineOptions(product.customization, personalization);
+        if (!options.ok) throw new CheckoutError(`${product.name}: ${options.error}`);
+        const pricing = linePricing(product, variant, personalization !== null, options.optionsPesewas);
+        const configuration = personalization
+          ? orderConfiguration({
+              productId: product.id,
+              variantId: variant.id,
+              personalizationKey: item.personalizationKey,
+              personalization,
+              customization: product.customization,
+              resolved: options,
+            })
+          : null;
+        return {
+          item,
+          variant,
+          product,
+          personalization,
+          configuration,
+          feePesewas: pricing.feePesewas,
+          unitPricePesewas: pricing.unitPesewas,
+          quantity: item.quantity,
+        };
       });
 
       const delivery = await quoteDelivery(input.delivery, tx);
@@ -201,7 +224,9 @@ export async function createOrderFromCart(
               imageUrl: line.variant.imageUrl ?? line.product.images[0]?.url ?? null,
               unitPrice: toDecimalString(line.unitPricePesewas),
               // The satin colour is kept with the snapshot so the design can be re-drawn exactly as ordered.
-              personalization: line.personalization ? { ...line.personalization, satinHex: line.variant.colorHex } : undefined,
+              personalization: line.personalization
+                ? { ...line.personalization, satinHex: line.variant.colorHex, ...(line.configuration ? { configuration: line.configuration } : {}) }
+                : undefined,
               personalizationFee: toDecimalString(line.feePesewas),
               quantity: line.quantity,
               lineTotal: toDecimalString(line.unitPricePesewas * line.quantity),

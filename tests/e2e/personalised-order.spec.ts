@@ -18,6 +18,7 @@ test("a guest personalises a bonnet and pays for it", async ({ page }) => {
   await pick(page, "font", "classic");
   await pick(page, "thread", "gold");
   await pick(page, "motif", "butterfly");
+  await pick(page, "size", "m");
   await expect(page).toHaveURL(/name=Abena/);
   await expect(page.getByTestId("studio-total")).toContainText("GH₵");
 
@@ -70,6 +71,7 @@ test("a guest personalises a bonnet and pays for it", async ({ page }) => {
 test("an abandoned payment leaves the order unpaid and can be retried", async ({ page }) => {
   await page.goto("/personalise?product=personalised-name-bonnet");
   await page.getByTestId("studio-name").fill("Esi");
+  await pick(page, "size", "s");
   await page.getByTestId("studio-add").click();
   await expect(page.getByTestId("cart-count").first()).toHaveText("1");
 

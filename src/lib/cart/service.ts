@@ -14,6 +14,9 @@ import { parseStoredPersonalization } from "@/lib/personalization/options";
 import { linePricing } from "@/lib/personalization/pricing";
 import { calculateDiscount } from "@/lib/pricing";
 import { generateToken, hashToken } from "@/lib/security/tokens";
+import { configurationId } from "@/lib/customization/config-id";
+import { describeChoices, hasSelection } from "@/lib/customization/options";
+import { customizationSelect, resolveLineOptions } from "@/lib/customization/server";
 
 import { EMPTY_CART, type CartLineView, type CartView, type LineIssue } from "./types";
 
@@ -39,6 +42,7 @@ export const cartInclude = {
               price: true,
               compareAtPrice: true,
               personalizationFee: true,
+              customization: { select: customizationSelect },
               images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true } },
             },
           },
@@ -104,11 +108,12 @@ export async function loadCart(cartId: string): Promise<CartRow | null> {
   return db.cart.findUnique({ where: { id: cartId }, include: cartInclude });
 }
 
-function lineIssue(item: CartRow["items"][number], maxQuantity: number): LineIssue | null {
+function lineIssue(item: CartRow["items"][number], maxQuantity: number, optionsValid: boolean): LineIssue | null {
   const { variant } = item;
   const product = variant.product;
   const visible = product.status === "ACTIVE" && variant.isActive && (!product.isSample || showSampleData());
   if (!visible) return "unavailable";
+  if (!optionsValid) return "options-changed";
   if (variant.stock <= 0) return "out-of-stock";
   if (item.quantity > maxQuantity) return "insufficient-stock";
   return null;
@@ -119,7 +124,13 @@ export function toCartLines(cart: CartRow): CartLineView[] {
     const { variant } = item;
     const product = variant.product;
     const personalization = parseStoredPersonalization(item.personalization);
-    const { unitPesewas: unit, feePesewas } = linePricing(product, variant, personalization !== null);
+    // Studio choices are re-checked and re-priced from the database on every view.
+    const options = resolveLineOptions(product.customization, personalization);
+    const { unitPesewas: unit, feePesewas } = linePricing(product, variant, personalization !== null, options.ok ? options.optionsPesewas : 0);
+    const configuration =
+      personalization && hasSelection(personalization.options) && options.ok
+        ? { id: configurationId(product.id, variant.id, item.personalizationKey), rows: describeChoices(options.choices) }
+        : null;
     const compareRaw = variant.compareAtPrice ?? product.compareAtPrice;
     const compare = compareRaw === null ? null : toPesewas(compareRaw);
     const perLineCap = personalization ? storeConfig.personalization.maxQuantityPerDesign : storeConfig.cart.maxQuantityPerLine;
@@ -134,6 +145,7 @@ export function toCartLines(cart: CartRow): CartLineView[] {
       variantName: variant.name,
       personalization,
       personalizationFeePesewas: feePesewas,
+      configuration,
       color: variant.color,
       colorHex: variant.colorHex,
       size: variant.size,
@@ -144,7 +156,7 @@ export function toCartLines(cart: CartRow): CartLineView[] {
       quantity: item.quantity,
       lineTotalPesewas: unit * item.quantity,
       maxQuantity,
-      issue: lineIssue(item, maxQuantity),
+      issue: lineIssue(item, maxQuantity, options.ok),
     };
   });
 }

@@ -214,7 +214,9 @@ export function ProductPurchase({ product }: ProductPurchaseProps) {
             className="w-full justify-center pt-2"
             data-testid="personalise-cta"
           >
-            Personalise with a name{product.personalization.feePesewas > 0 ? ` — +${formatMoney(product.personalization.feePesewas)}` : ""}
+            {product.personalization.hasStudio
+              ? "Customise your bonnet in 3D"
+              : `Personalise with a name${product.personalization.feePesewas > 0 ? ` — +${formatMoney(product.personalization.feePesewas)}` : ""}`}
           </ButtonLink>
         ) : null}
       </div>

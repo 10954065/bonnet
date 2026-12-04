@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { selectionKey, selectionSchema } from "@/lib/customization/options";
+
 /**
  * Bonnet personalisation — the options customers can choose in the studio.
  *
@@ -80,6 +82,8 @@ export const personalizationSchema = z.object({
   thread: z.enum(ids(THREAD_COLOURS)),
   band: z.enum(ids(BAND_COLOURS)),
   motif: z.enum(ids(MOTIFS)),
+  /** Size, lining, pattern and extras chosen in the 3D studio (products with a published studio only). */
+  options: selectionSchema.optional(),
 });
 
 export type Personalization = z.infer<typeof personalizationSchema>;
@@ -93,7 +97,9 @@ export const DEFAULT_PERSONALIZATION: Omit<Personalization, "name"> = {
 
 /** Stable identity for a set of choices: identical bonnets share one cart line, different names get their own. */
 export function personalizationKey(value: Personalization): string {
-  return [value.name, value.font, value.thread, value.band, value.motif].join("|");
+  const base = [value.name, value.font, value.thread, value.band, value.motif].join("|");
+  const options = selectionKey(value.options);
+  return options ? `${base}|${options}` : base;
 }
 
 function labelOf<T extends readonly { id: string; label: string }[]>(list: T, id: string): string {

@@ -10,6 +10,7 @@ import { showSampleData } from "@/lib/env";
 import { describeError, logger } from "@/lib/logger";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { getClientIp } from "@/lib/security/request";
+import { customizationSelect, resolveLineOptions } from "@/lib/customization/server";
 import { personalizationKey, personalizationSchema, type Personalization } from "@/lib/personalization/options";
 
 import { buildCartView, findCurrentCart, getCartView, getOrCreateCart, loadCart } from "./service";
@@ -79,7 +80,7 @@ async function addLine(
         id: true,
         stock: true,
         isActive: true,
-        product: { select: { status: true, isSample: true, isPersonalizable: true } },
+        product: { select: { status: true, isSample: true, isPersonalizable: true, customization: { select: customizationSelect } } },
       },
     });
     const visible =
@@ -89,6 +90,9 @@ async function addLine(
       (!variant.product.isSample || showSampleData());
     if (!variant || !visible) return fail("This item is no longer available.");
     if (personalization && !variant.product.isPersonalizable) return fail("This piece can't be personalised.");
+    // Size, lining, pattern and extras must exist, be in stock and belong to a live studio.
+    const options = resolveLineOptions(variant.product.customization, personalization);
+    if (!options.ok) return fail(options.error);
 
     const key = personalization ? personalizationKey(personalization) : "";
     const perLineCap = personalization ? storeConfig.personalization.maxQuantityPerDesign : storeConfig.cart.maxQuantityPerLine;

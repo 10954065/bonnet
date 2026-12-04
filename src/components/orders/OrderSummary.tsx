@@ -4,10 +4,18 @@ import Link from "next/link";
 import { BonnetPreview } from "@/components/personalize/BonnetPreview";
 import type { AccessibleOrder } from "@/lib/orders/access";
 import { formatMoney, toPesewas } from "@/lib/money";
-import { describePersonalization, parseStoredPersonalization, storedSatinHex } from "@/lib/personalization/options";
+import { describeOrderedDesign } from "@/lib/customization/describe";
+import { parseStoredPersonalization, storedSatinHex } from "@/lib/personalization/options";
 import { enumLabel, formatDateTime } from "@/lib/utils";
 
 /** Order lines, totals and delivery details. Shared by the confirmation page and the account. */
+/** "Name: Ama · Lettering: Signature · Size: Medium · Design CFG-…" */
+function designText(stored: unknown): string {
+  const design = describeOrderedDesign(stored);
+  if (!design) return "";
+  return [...design.rows.map((row) => `${row.label}: ${row.value}`), ...(design.configurationId ? [`Design ${design.configurationId}`] : [])].join(" · ");
+}
+
 export function OrderSummary({ order }: { order: AccessibleOrder }) {
   const discount = toPesewas(order.discountTotal);
   const tax = toPesewas(order.taxTotal);
@@ -42,9 +50,7 @@ export function OrderSummary({ order }: { order: AccessibleOrder }) {
                 </p>
                 {personalization ? (
                   <p className="mt-1.5 text-xs leading-relaxed text-espresso/75">
-                    {describePersonalization(personalization)
-                      .map((row) => `${row.label}: ${row.value}`)
-                      .join(" · ")}
+                    {designText(item.personalization)}
                   </p>
                 ) : null}
               </div>

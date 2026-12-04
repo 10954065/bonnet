@@ -1,12 +1,8 @@
 "use server";
 
-import { createHash, randomBytes } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
-
 import { logActivity } from "@/lib/admin/activity";
 import { staffForAction } from "@/lib/admin/auth";
-import { cloudinaryConfig, isProduction } from "@/lib/env";
+import { storeMedia } from "@/lib/admin/media-storage";
 import { describeError, logger } from "@/lib/logger";
 import { rateLimit } from "@/lib/security/rate-limit";
 
@@ -22,40 +18,6 @@ function sniffImage(bytes: Uint8Array): { ext: string; mime: string } | null {
   if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return { ext: "webp", mime: "image/webp" };
   if (ascii(4, 8) === "ftyp" && ["avif", "avis"].includes(ascii(8, 12))) return { ext: "avif", mime: "image/avif" };
   return null;
-}
-
-async function uploadToCloudinary(bytes: Uint8Array, mime: string): Promise<string> {
-  const config = cloudinaryConfig();
-  if (!config) throw new Error("Cloudinary is not configured");
-  const timestamp = Math.floor(Date.now() / 1000).toString();
-  const signature = createHash("sha1").update(`folder=${config.folder}&timestamp=${timestamp}${config.apiSecret}`).digest("hex");
-
-  const form = new FormData();
-  form.set("file", new Blob([Buffer.from(bytes)], { type: mime }));
-  form.set("api_key", config.apiKey);
-  form.set("timestamp", timestamp);
-  form.set("folder", config.folder);
-  form.set("signature", signature);
-
-  const response = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(config.cloudName)}/image/upload`, {
-    method: "POST",
-    body: form,
-    signal: AbortSignal.timeout(30_000),
-  });
-  const body = (await response.json().catch(() => null)) as { secure_url?: unknown; error?: { message?: string } } | null;
-  if (!response.ok || typeof body?.secure_url !== "string") {
-    throw new Error(body?.error?.message ?? `Cloudinary upload failed (${response.status})`);
-  }
-  return body.secure_url;
-}
-
-/** Development fallback: saves into /public/uploads (gitignored). Production hosting is read-only, so Cloudinary is required there. */
-async function saveLocally(bytes: Uint8Array, ext: string): Promise<string> {
-  const name = `${Date.now().toString(36)}-${randomBytes(6).toString("hex")}.${ext}`;
-  const dir = path.join(process.cwd(), "public", "uploads");
-  await mkdir(dir, { recursive: true });
-  await writeFile(path.join(dir, name), bytes);
-  return `/uploads/${name}`;
 }
 
 /** Uploads one product or content image. Staff only; type is checked by content, size capped at 5 MB. */
@@ -75,10 +37,9 @@ export async function uploadImage(formData: FormData): Promise<UploadResult> {
   if (!kind) return { ok: false, error: "Use a JPEG, PNG, WebP or AVIF image." };
 
   try {
-    let url: string;
-    if (cloudinaryConfig()) url = await uploadToCloudinary(bytes, kind.mime);
-    else if (!isProduction()) url = await saveLocally(bytes, kind.ext);
-    else return { ok: false, error: "Image uploads need Cloudinary. Add the CLOUDINARY_* settings (see docs/IMAGE-REPLACEMENT.md)." };
+    const stored = await storeMedia(bytes, { ext: kind.ext, mime: kind.mime, kind: "image" });
+    if (!stored.ok) return stored;
+    const { url } = stored;
 
     await logActivity({ user: auth.user, action: "media.upload", entityType: "Media", summary: url, metadata: { bytes: file.size, type: kind.mime } });
     return { ok: true, url };

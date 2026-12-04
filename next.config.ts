@@ -8,14 +8,17 @@ const cloudinaryCloud = process.env.CLOUDINARY_CLOUD_NAME;
  * Pages use the Cache Components static shell, so a per-request nonce is not
  * used (it would force every page to render dynamically). Inline scripts are
  * limited to Next's own bootstrap; third-party script origins are not allowed.
+ * 'wasm-unsafe-eval' lets the 3D studio run the meshopt decoder (WebAssembly
+ * bundled with three.js — no remote code), and Cloudinary is allowed in
+ * connect-src because uploaded 3D models are fetched from there.
  */
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://images.unsplash.com https://res.cloudinary.com",
   "font-src 'self' data:",
-  `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
+  `connect-src 'self' https://res.cloudinary.com${isDev ? " ws: wss:" : ""}`,
   "media-src 'self'",
   "frame-src 'none'",
   "frame-ancestors 'none'",

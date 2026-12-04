@@ -6,6 +6,7 @@ import Link from "next/link";
 import { BonnetPreview } from "@/components/personalize/BonnetPreview";
 import { LINE_ISSUE_MESSAGES, type CartLineView } from "@/lib/cart/types";
 import { formatMoney } from "@/lib/money";
+import { studioHref } from "@/lib/customization/studio-url";
 import { describePersonalization } from "@/lib/personalization/options";
 import { cn } from "@/lib/utils";
 
@@ -15,7 +16,7 @@ import { useStorefront } from "./StorefrontProvider";
 export function CartLine({ line, onNavigate, size = "sm" }: { line: CartLineView; onNavigate?: () => void; size?: "sm" | "md" }) {
   const { updateItem, removeItem, pending } = useStorefront();
   const href = `/products/${line.productSlug}`;
-  const blocked = line.issue === "unavailable" || line.issue === "out-of-stock";
+  const blocked = line.issue === "unavailable" || line.issue === "out-of-stock" || line.issue === "options-changed";
 
   return (
     <li data-testid="cart-line" className={cn("flex gap-4 py-5", blocked && "opacity-70")}>
@@ -43,7 +44,26 @@ export function CartLine({ line, onNavigate, size = "sm" }: { line: CartLineView
                     <dd className={row.label === "Name" ? "font-medium text-espresso" : undefined}>{row.value}</dd>
                   </div>
                 ))}
+                {line.configuration?.rows.map((row, index) => (
+                  <div key={`${row.label}-${index}`} className="flex gap-1.5">
+                    <dt className="text-muted">{row.label}:</dt>
+                    <dd>{row.value}</dd>
+                  </div>
+                ))}
               </dl>
+            ) : null}
+            {line.personalization ? (
+              <p className="mt-1.5 flex flex-wrap gap-x-3 text-[0.7rem] text-muted">
+                {line.configuration ? <span data-testid="cart-config-id">Design {line.configuration.id}</span> : null}
+                <Link
+                  href={studioHref({ productSlug: line.productSlug, variantId: line.variantId, personalization: line.personalization })}
+                  onClick={onNavigate}
+                  className="underline underline-offset-4 hover:text-espresso"
+                  data-testid="cart-view-design"
+                >
+                  View design
+                </Link>
+              </p>
             ) : null}
           </div>
           <p className="shrink-0 text-sm tabular-nums">{formatMoney(line.lineTotalPesewas)}</p>
